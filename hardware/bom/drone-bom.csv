@@ -1,18 +1,18 @@
-ref,qty,category,part,manufacturer,mpn_or_model,key_specs,mass_g_each,source,status,notes
-FC1,1,purchased,Flight controller + 4-in-1 ESC (AIO),MicoAir,MicoAir743v2 AIO 45A,"STM32H743, dual IMU, SPL06 baro, 45A 3-6S ESC, 7 UARTs, 25.5x25.5 mm M2 (3 mm holes), 36x36x8 mm",10,micoair.com,selected,ArduPilot >= 4.6 target MicoAir743v2; INAV fallback
-M1-M4,4,purchased,Brushless motor,T-Motor,F1404 3800KV,"phi17.9x16.6 mm, 3-4S, 1.5 mm shaft",9.34,store.tmotor.com,selected,Verify bolt circle from drawing; CAD mount slots cover 9 and 12 mm M2 patterns
-P1-P4,4,purchased,Ducted propeller 76 mm 5-blade (2 CW + 2 CCW),Gemfan / HQProp,D76-5 or DT76MMX5,"76 mm, T-mount for 1.5 mm shaft",2.2,,to verify,Confirm hub fits 1.5 mm shaft motors; duct ID = 78 mm (1 mm tip clearance)
-S1,1,purchased,Optical flow + ToF rangefinder,MicoAir,MTF-01,"PMW3901 flow, ToF 0.02-8 m, MAVLink, 29.3x17x15 mm",4.5,micoair.com,selected,Set mav_id 200 and protocol mav-apm with MicoAssistant; check FLOW_ORIENT_YAW
-B1,1,purchased,LiPo battery,generic,4S 650 mAh 75C XT30,"typical approx 57x30x27 mm (measure the chosen pack)",80,,selected,850 mAh option
-PCB1,1,custom PCB,Link board,this project,hardware/pcb/link,"30x31 mm, ESP32-C6-MINI-1, MAVLink UART, 5V in, M2 holes 25.5 mm square; Via gates GREEN --strict",3,JLCPCB/PCBWay,done (v0.1),Assembly BOM: hardware/pcb/link/fab/link-jlc-bom.csv
-F1,1,printed,Frame: plate + arms + 4 ducts,this project,hardware/cad/export/frame.3mf,"PA-CF, 162 x 162 x 23 mm",42.4,3D print,done (v0.1),Mass measured in SolidCraft
-F2,1,printed,Canopy / battery cradle,this project,hardware/cad/export/canopy.3mf,PA-CF,3.9,3D print,done (v0.1),
-F3,4,printed,Landing foot,this project,hardware/cad/export/foot-tpu.3mf,TPU 95A,0.3,3D print,done (v0.1),The flow sensor sits in a pocket in the frame instead of a separate mount
-H1,20,fastener,M2x6 button head screw (16 motors + 4 feet),,ISO 7380 M2x6,,0.2,,selected,
-H2,4,fastener,M2x25 socket screw (stack: canopy to frame),,ISO 4762 M2x25,,0.5,,selected,
-H5,8,fastener,M2 x 3 heat-set insert (4 stack + 4 feet),,M2 x 3 x 3.2 OD,,0.1,,selected,
-H6,8,hardware,M2 nylon spacer 4 mm (FC and link),,4 mm OD 2.2 ID,,0.05,,selected,
-H3,4,fastener,M2 rubber grommet (supplied with the FC),,,,0.1,,selected,
-H4,1,hardware,Battery strap 10x130 mm,,,,2,,selected,
-W1,1,hardware,XT30 pigtail 18 AWG,,,,4,,selected,
-W2,1,hardware,JST-SH 4-pin cable 80 mm (link to FC),,,,0.3,,selected,
+ref,qty,category,part,manufacturer,mpn_or_model,key_specs,mass_g_each,source,status,notes,unit_usd,line_usd,price_source
+FC1,1,purchased,Flight controller + 4-in-1 ESC (AIO),MicoAir,MicoAir743v2 AIO 45A,"STM32H743, dual IMU, SPL06 baro, 45A 3-6S ESC, 7 UARTs, 25.5x25.5 mm M2 (3 mm holes), 36x36x8 mm",10,micoair.com,selected,ArduPilot >= 4.6 target MicoAir743v2; INAV fallback,104.99,104.99,Pyrodrone H743 V2 AIO 45A AM32 listing (EUR 85.99 at Rotorama)
+M1-M4,4,purchased,Brushless motor,T-Motor,F1404 3800KV,"phi17.9x16.6 mm, 3-4S, 1.5 mm shaft",9.34,store.tmotor.com,selected,Verify bolt circle from drawing; CAD mount slots cover 9 and 12 mm M2 patterns,16.90,67.60,Team BlackSheep / RaceDayQuads
+P1-P4,4,purchased,Ducted propeller 76 mm 5-blade (2 CW + 2 CCW),Gemfan / HQProp,D76-5 or DT76MMX5,"76 mm, T-mount for 1.5 mm shaft",2.2,,to verify,Confirm hub fits 1.5 mm shaft motors; duct ID = 78 mm (1 mm tip clearance),1.00,4.00,"Gemfan D76 4-pack USD 3.99 (GetFPV, RaceDayQuads), 1.5 mm hub insert"
+S1,1,purchased,Optical flow + ToF rangefinder,MicoAir,MTF-01,"PMW3901 flow, ToF 0.02-8 m, MAVLink, 29.3x17x15 mm",4.5,micoair.com,selected,Set mav_id 200 and protocol mav-apm with MicoAssistant; check FLOW_ORIENT_YAW,32.99,32.99,Pyrodrone MTF-01 (auto-protocol version)
+B1,1,purchased,LiPo battery,generic,4S 650 mAh 75C XT30,60x31x21 mm (PULSE / Tattu format),74,,selected,850 mAh option,13.29,13.29,"PULSE 4S 650 75C XT30 (HeliDirect); 60 x 31 x 21 mm, 74 g"
+PCB1,1,custom PCB,Link board,this project,hardware/pcb/link,"30x31 mm, ESP32-C6-MINI-1, MAVLink UART, 5V in, M2 holes 25.5 mm square; Via gates GREEN --strict",3,JLCPCB/PCBWay,done (v0.1),Assembly BOM: hardware/pcb/link/fab/link-jlc-bom.csv,9.00,9.00,est.: parts ~USD 4 (LCSC) + PCB/assembly share at 10 boards; see hardware/bom/README.md
+F1,1,printed,Frame: plate + arms + 4 ducts,this project,hardware/cad/export/frame.3mf,"PA-CF, 162 x 162 x 23 mm",42.4,3D print,done (v0.1),Mass measured in SolidCraft,2.80,2.80,est.: 42.4 g PA-CF at ~USD 65/kg
+F2,1,printed,Canopy / battery cradle,this project,hardware/cad/export/canopy.3mf,PA-CF,3.9,3D print,done (v0.1),,0.30,0.30,est.: 3.9 g PA-CF
+F3,4,printed,Landing foot,this project,hardware/cad/export/foot-tpu.3mf,TPU 95A,0.3,3D print,done (v0.1),The flow sensor sits in a pocket in the frame instead of a separate mount,0.05,0.20,est.: 0.3 g TPU each
+H1,20,fastener,M2x6 button head screw (16 motors + 4 feet),,ISO 7380 M2x6,,0.2,,selected,,0.05,1.00,est.
+H2,4,fastener,M2x25 socket screw (stack: canopy to frame),,ISO 4762 M2x25,,0.5,,selected,,0.10,0.40,est.
+H5,8,fastener,M2 x 3 heat-set insert (4 stack + 4 feet),,M2 x 3 x 3.2 OD,,0.1,,selected,,0.10,0.80,est.
+H6,8,hardware,M2 nylon spacer 4 mm (FC and link),,4 mm OD 2.2 ID,,0.05,,selected,,0.05,0.40,est.
+H3,4,fastener,M2 rubber grommet (supplied with the FC),,,,0.1,,selected,,0.00,0.00,with the FC
+H4,1,hardware,Battery strap 10x130 mm,,,,2,,selected,,1.00,1.00,est.
+W1,1,hardware,XT30 pigtail 18 AWG,,,,4,,selected,,1.00,1.00,est.
+W2,1,hardware,JST-SH 4-pin cable 80 mm (link to FC),,,,0.3,,selected,,0.50,0.50,est.

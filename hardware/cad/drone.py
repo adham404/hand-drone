@@ -116,11 +116,11 @@ def flow() -> Part:
 
 
 def battery() -> Part:
-    """4S 650 mAh 75C LiPo, typical 57 x 30 x 27 mm pack (measure the pack you buy). Origin: centre of its
-    bottom face; long side along y."""
+    """4S 650 mAh 75C LiPo in the common 60 x 31 x 21 mm, 74 g format (Tattu / PULSE listings; measure the pack
+    you buy). Origin: centre of its bottom face; long side along y."""
     p = Part("battery-4s-650")
-    p.box("Pack", (30, 57, 27), center=(0, 0, 13.5))
-    p.box("Lead", (6, 8, 4), center=(0, -28.5 - 4, 3))
+    p.box("Pack", (31, 60, 21), center=(0, 0, 10.5))
+    p.box("Lead", (6, 8, 4), center=(0, -30 - 4, 3))
     p.color(["Pack"], "#283593").color(["Lead"], "#b71c1c")
     return p
 

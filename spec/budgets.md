@@ -14,9 +14,9 @@ board mass after assembly, thrust and current from a thrust stand.
 | 4× 76 mm ducted 5-blade props | 9 g *est.* | |
 | MicoAir MTF-01 flow + ToF | 4.5 g | vendor |
 | Link board | 3 g *est.* | |
-| 4S 650 mAh LiPo, XT30 | 80 g *est.* | typical for the class |
+| 4S 650 mAh 75C LiPo, XT30 | 74 g | Tattu / PULSE listings (60 × 31 × 21 mm) |
 | Wiring, XT30 lead, M2 screws, inserts, spacers, grommets, strap | 12 g *est.* | |
-| **Total** | **≈ 204 g** | ~46 g margin |
+| **Total** | **≈ 198 g** | ~52 g margin |
 
 An 850 mAh 4S (≈ 100 g) still fits under 250 g if more flight time is needed.
 

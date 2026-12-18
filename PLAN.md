@@ -195,7 +195,7 @@ and real hardware, and the plan includes a bring-up checklist for it.
 | 4 | **CAD, SolidCraft** ✅ | scripted parts (`hardware/cad/`), frame 42.4 g, band enclosure, purchased-part models, both assemblies with 0 interferences, STEP/GLB/3MF | 1, 3 |
 | 5 | **Sim model swap** ✅ (with phase 2) | the sim loads the CAD and PCB GLBs and placement tables directly; `public/models/manifest.json` records each file's hash | 2, 3, 4 |
 | 6 | **Firmware** ✅ | `firmware/`: shared C (mapping passes the fixtures, protocol, fusion, link logic: 40 host checks), band (ESP32-S3) and link (ESP32-C6) ESP-IDF apps, ArduPilot params | 1 |
-| 7 | **Manufacturing pack** | BOMs with cost, CPL, drawings, guides, release tag | 3, 4, 6 |
+| 7 | **Manufacturing pack** ✅ | LCSC numbers on every board BOM line, priced system BOMs (≈ USD 265), drawings, build guide, wiring, test plan, `scripts/make_release.py`, tag v0.1.0 | 3, 4, 6 |
 | 8 | **Bring-up & flight (you)** | bench tests props-off → tethered hover → first flight | 7 + parts in hand |
 
 Phases 2, 3 and 6 can run in parallel once phase 1 is done.

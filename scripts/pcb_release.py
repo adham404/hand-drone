@@ -54,9 +54,31 @@ MPN = {
     "RESET": "C&K PTS810 SJM 250 SMTR LFS",
     "BOOT": "C&K PTS810 SJM 250 SMTR LFS",
     "BTN": "C&K PTS810 SJM 250 SMTR LFS",
-    "GREEN": "0603 green LED, 2.0-2.2 V",
-    "RED": "0603 red LED, 1.8-2.0 V",
+    "GREEN": "0603 green LED (KENTO KT-0603G)",
+    "RED": "0603 red LED (KENTO KT-0603R)",
 }
+
+
+# LCSC numbers (web-checked 2026-12-18 on lcsc.com / jlcpcb.com part pages unless marked "basic, check").
+# Stock changes daily: the assembler's BOM tool has the final word.
+LCSC = {
+    "ESP32-C6-MINI-1-N4": "C5736265", "ESP32-S3-MINI-1-N8": "C2913206", "AP2112K-3.3": "C51118",
+    "B5819W": "C8598", "LSM6DSL": "C126672", "LPS22DF": "C3253714", "DRV2605L": "C527464",
+    "MCP73831-2": "C424093", "USBLC6-2SC6": "C7519", "AO3401A": "C15127", "USB-C": "C165948",
+    "BATTERY": "C295747", "FC UART": "C160404", "RESET": "C116501", "BOOT": "C116501", "BTN": "C116501",
+    "GREEN": "C12624", "RED": "C2286",
+    # passives: JLCPCB basic parts (no loading fee); numbers as commonly used, confirm in the BOM tool
+    ("100n", "0402"): "C1525", ("1u", "0402"): "C52923", ("10k", "0402"): "C25744", ("5.1k", "0402"): "C25905",
+    ("4.7k", "0402"): "C25900", ("100k", "0402"): "C25741", ("1k", "0402"): "C11702",
+    ("100n", "0603"): "C14663", ("1u", "0603"): "C15849", ("4.7u", "0603"): "C19666", ("10k", "0603"): "C25804",
+    ("1k", "0603"): "C21190", ("100", "0603"): "C22775", ("10u", "0805"): "C15850",
+    ("10u", "0603"): "C19702", ("220k", "0402"): "C25767",  # C25767 is an extended part (loading fee)
+}
+
+
+def lcsc(value: str, fp: str) -> str:
+    size = fp.split("_")[1] if fp.startswith(("R_", "C_")) else ""
+    return LCSC.get(value) or LCSC.get((value, size), "")
 
 
 def passive(value: str, footprint: str) -> str:
@@ -102,7 +124,7 @@ def release(board: Path) -> None:
         w = csv.writer(fh)
         w.writerow(["Comment", "Designator", "Footprint", "MPN", "LCSC Part #"])
         for (value, fp), refs in sorted(rows.items(), key=lambda kv: kv[1][0]):
-            w.writerow([value, ",".join(refs), fp, MPN.get(value) or passive(value, fp), ""])
+            w.writerow([value, ",".join(refs), fp, MPN.get(value) or passive(value, fp), lcsc(value, fp)])
 
     # JLCPCB CPL: KiCad's placement with JLC's headers (y is already negated by KiCad).
     with open(fab_in / "placement.csv", newline="") as fh, open(fab / f"{name}-jlc-cpl.csv", "w", newline="") as out:
