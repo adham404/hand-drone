@@ -10,7 +10,7 @@ exported from the same CAD files.
 
 | Topic | Decision |
 |---|---|
-| Drone | 3" ducted brushless (cinewhoop), **stock flight controller + 4-in-1 ESC** (20×20 mm AIO) |
+| Drone | 3" ducted brushless (cinewhoop), **stock flight controller + 4-in-1 ESC**: MicoAir743v2 AIO (25.5 mm whoop mount), ArduPilot |
 | Frame | 3D-printed, parametric, modelled in **SolidCraft**; the ducts double as prop guards |
 | Custom PCBs (Via) | **Band board** (on the hand) and **link board** (on the drone, talks to the FC) |
 | Controller | IMU band on the back of the hand; altitude follows **raising/lowering the hand** |
@@ -28,9 +28,9 @@ ngspice 47, FreeRouting), Node 26, pnpm, Docker.
 ```
  ┌──────────── BAND (back of hand) ────────────┐        ESP-NOW 2.4 GHz         ┌──────────── DRONE ────────────────────────┐
  │ ICM-42688-P IMU ─┐                           │      commands 100 Hz ─────►   │ LINK BOARD (ESP32-C3)                       │
- │ BMP390 baro ─────┼─► ESP32-S3: sensor fusion │                               │   ESP-NOW rx → CRSF frames → FC UART        │
+ │ BMP390 baro ─────┼─► ESP32-S3: sensor fusion │                               │   ESP-NOW rx → MAVLink RC override → FC UART│
  │ button, haptics  │   + gesture state machine │   ◄───── telemetry 10 Hz      │   FC telemetry → back to the band           │
- │ 1S LiPo, USB-C   ┘   + control mapping       │   (altitude, battery, state)  │ STOCK AIO FC + 4-in-1 ESC (INAV)            │
+ │ 1S LiPo, USB-C   ┘   + control mapping       │   (altitude, battery, state)  │ MicoAir743v2 AIO FC+ESC (ArduPilot)        │
  └──────────────────────────────────────────────┘                               │   angle mode, baro alt-hold,                │
           │ USB-C / Web Bluetooth                                               │   optical flow + ToF position hold          │
           ▼                                                                     │ 4× 1404 motors, 3" props in printed ducts   │
@@ -38,12 +38,13 @@ ngspice 47, FreeRouting), Node 26, pnpm, Docker.
 ```
 
 Why this split:
-- The **flight controller sees the link board as an ordinary CRSF receiver**. Stabilisation, failsafe and
+- The **link board acts as a ground station** and sends RC overrides over MAVLink. Stabilisation, failsafe and
   motor control stay on proven firmware; our code never sits in the motor control loop.
 - **Optical flow + ToF** (a small off-the-shelf module on the FC) gives real position hold indoors, so "let go"
   means the drone stays put instead of drifting. This is the biggest single factor for intuitive control.
-- **INAV** supports CRSF input, baro altitude hold and optical-flow position hold on common F7 AIO boards.
-  ArduPilot is the fallback if the chosen FC is better supported there. To confirm when we pick the FC.
+- **ArduPilot** (chosen in phase 1): its LOITER mode with optical flow + rangefinder is the most mature indoor
+  position hold, sticks there already mean velocity and throttle means climb rate, and it has a GCS failsafe for a
+  silent link. The MicoAir743v2 has an official ArduPilot target. INAV stays a fallback. Details: `spec/protocol.md`.
 
 ---
 
@@ -72,7 +73,7 @@ Engineering details:
   (long term, about ±3 cm relative). Drift is limited because height is measured from the engage point and every
   pause/re-engage resets it.
 - **Altitude loop**: the band sends a target altitude. The drone's own baro/ToF altitude comes back as telemetry,
-  and the band converts the difference into a climb-rate command that INAV's alt-hold accepts.
+  and the band converts the difference into a climb-rate command for ArduPilot LOITER.
 - **Neutral calibration**: when you engage, the current hand pose becomes neutral, so any comfortable wrist angle works.
 - **Single source of truth**: the mapping is specified in `spec/control-mapping.md` with JSON test vectors in
   `spec/fixtures/`. The TypeScript (sim) and C (band firmware) versions must both pass the same vectors in CI.
@@ -81,21 +82,21 @@ Engineering details:
 
 ## 4. Hardware
 
-### 4.1 Drone (≈ 220–250 g all-up, target under 250 g)
+### 4.1 Drone (≈ 200 g all-up estimated, limit 250 g; see `spec/budgets.md`, BOM in `hardware/bom/`)
 | Item | Choice (exact parts chosen in phase 2) |
 |---|---|
-| Frame | SolidCraft: printed body + 4 integrated ducts, PA-CF or PETG; 20×20 M2 FC stack mount; battery strap slots |
-| FC + ESC | 20×20 mm F7 AIO, 4-in-1 ESC 20 A+, 4S, with baro, running INAV |
-| Motors | 4× 1404 ~3800 KV (4S) |
-| Props | 3" ducted props (e.g. 3×1.8"×5) |
-| Position | Optical flow + ToF module (MSP), mounted facing down |
+| Frame | SolidCraft: printed body + 4 integrated ducts, PA-CF or PETG; 25.5 mm M2 soft-mounted FC; battery strap slots |
+| FC + ESC | MicoAir743v2 AIO: H743, dual IMU, baro, 45 A 4-in-1 ESC, 36×36 mm, 10 g, ArduPilot ≥ 4.6 |
+| Motors | 4× T-Motor F1404 3800 KV (4S) |
+| Props | 76 mm ducted 5-blade (Gemfan D76-5 / HQProp DT76×5), hub fit to verify |
+| Position | MicoAir MTF-01 optical flow + ToF (MAVLink), mounted facing down |
 | Link | **Custom link board** (below), stacked on the FC |
 | Battery | 4S 450–650 mAh LiPo, XT30 |
 
-### 4.2 Link board (Via): about 20×20 mm, M2 holes matching the FC stack
+### 4.2 Link board (Via): about 25×25 mm, M2 holes matching the FC stack (25.5 mm)
 - ESP32-C3-MINI-1 module (PCB antenna, kept clear of the frame per Espressif's keep-out)
 - 5 V from the FC pad → 3.3 V LDO; reverse-polarity and ESD protection
-- JST-SH 4-pin to the FC UART (CRSF tx/rx), status LED, boot/reset pads, USB pads for flashing
+- JST-SH 4-pin to the FC UART (MAVLink2 at 460800 baud), status LED, boot/reset pads, USB pads for flashing
 
 ### 4.3 Band board (Via): about 35×28 mm
 - ESP32-S3-MINI-1 (native USB for flashing and Web Serial, BLE for Web Bluetooth to the sim)
@@ -127,10 +128,10 @@ hardware/
     drone-bom.csv            system BOM: purchased parts, printed parts, fasteners, PCBs, cost
     band-bom.csv
 firmware/
-  common/                    control mapping (C), CRSF, protocol structs, unit tests
+  common/                    control mapping (C), MAVLink, protocol structs, unit tests
   band/                      ESP-IDF: drivers, fusion, gestures, ESP-NOW, haptics, USB/BLE stream
-  link/                      ESP-IDF: ESP-NOW ↔ CRSF bridge, failsafe
-  inav/                      FC config dump (diff all) + setup notes
+  link/                      ESP-IDF: ESP-NOW ↔ MAVLink bridge, failsafe
+  ardupilot/                 params.parm + setup notes
 spec/
   control-mapping.md, protocol.md, fixtures/*.json
 sim/                         Next.js app (simulation only), static export → GitHub Pages
@@ -157,8 +158,8 @@ The current plain-HTML sim in `docs/` is replaced by `sim/`, and `docs/` becomes
 - **Input:** MediaPipe hand landmarks → a *virtual IMU* (palm-normal roll/pitch, twist, wrist height), fed into
   the **same control mapping** as the firmware. Practising in the sim trains the same gestures as the real band.
   Keyboard/gamepad fallback. Later: the **real band over Web Serial / Web Bluetooth**, so you can fly the sim with the hardware.
-- **Flight model:** rigid-body quad with motor thrust/drag curves from the chosen motor + prop, emulating INAV
-  angle mode, alt-hold and position hold; drag, ground effect, optional wind, battery sag.
+- **Flight model:** rigid-body quad with motor thrust/drag curves from the chosen motor + prop, emulating ArduPilot
+  LOITER (velocity sticks, climb-rate throttle, position hold); drag, ground effect, optional wind, battery sag.
 - **UI:** HUD (attitude, altitude, link, battery), gesture tutorial with on-screen hints, settings for gains,
   exploded view of the CAD model.
 
@@ -187,12 +188,12 @@ and real hardware, and the plan includes a bring-up checklist for it.
 
 | # | Phase | Output | Depends on |
 |---|---|---|---|
-| 1 | **Spec** | control-mapping and protocol specs, test vectors, mass and power budgets, exact purchased-part picks | – |
+| 1 | **Spec** ✅ | `spec/control-mapping.md` + reference code + 13 fixture scenarios, `spec/protocol.md`, `spec/budgets.md`, `hardware/bom/*.csv` | – |
 | 2 | **Sim, Next.js** | camera + virtual IMU + shared mapping + flight model, placeholder model | 1 |
 | 3 | **PCBs, Via** | band + link boards GREEN, fab files, STEP/GLB | 1 |
 | 4 | **CAD, SolidCraft** | frame, ducts, mounts, band enclosure, purchased-part models, assemblies (imports PCB STEP) | 1, 3 (board outlines can be fixed early) |
 | 5 | **Sim model swap** | export pipeline, exact model in the sim, CI hash check | 2, 3, 4 |
-| 6 | **Firmware** | band + link firmware, INAV config, shared C mapping passing the fixtures | 1 |
+| 6 | **Firmware** | band + link firmware, ArduPilot params, shared C mapping passing the fixtures | 1 |
 | 7 | **Manufacturing pack** | BOMs with cost, CPL, drawings, guides, release tag | 3, 4, 6 |
 | 8 | **Bring-up & flight (you)** | bench tests props-off → tethered hover → first flight | 7 + parts in hand |
 

@@ -1,0 +1,16 @@
+ref,qty,category,part,manufacturer,mpn_or_model,key_specs,mass_g_each,source,status,notes
+FC1,1,purchased,Flight controller + 4-in-1 ESC (AIO),MicoAir,MicoAir743v2 AIO 45A,"STM32H743, dual IMU, SPL06 baro, 45A 3-6S ESC, 7 UARTs, 25.5x25.5 mm M2 (3 mm holes), 36x36x8 mm",10,micoair.com,selected,ArduPilot >= 4.6 target MicoAir743v2; INAV fallback
+M1-M4,4,purchased,Brushless motor,T-Motor,F1404 3800KV,"phi17.9x16.6 mm, 3-4S, 1.5 mm shaft",9.34,store.tmotor.com,selected,Verify bolt circle from drawing; CAD mount slots cover 9 and 12 mm M2 patterns
+P1-P4,4,purchased,Ducted propeller 76 mm 5-blade (2 CW + 2 CCW),Gemfan / HQProp,D76-5 or DT76MMX5,"76 mm, T-mount for 1.5 mm shaft",2.2,,to verify,Confirm hub fits 1.5 mm shaft motors; duct ID = 78 mm (1 mm tip clearance)
+S1,1,purchased,Optical flow + ToF rangefinder,MicoAir,MTF-01,"PMW3901 flow, ToF 0.02-8 m, MAVLink, 29.3x17x15 mm",4.5,micoair.com,selected,Set mav_id 200 and protocol mav-apm with MicoAssistant; check FLOW_ORIENT_YAW
+B1,1,purchased,LiPo battery,generic,4S 650 mAh 75C XT30,"typical approx 57x30x27 mm (measure the chosen pack)",80,,selected,850 mAh option
+PCB1,1,custom PCB,Link board,this project,hardware/pcb/link,"ESP32-C3-MINI-1, MAVLink UART, 5V in, M2 holes 25.5 mm pattern",3,JLCPCB/PCBWay,phase 3,
+F1,1,printed,Frame body with 4 ducts,this project,hardware/cad/parts/frame,PA-CF or PETG,45,3D print,phase 4,Mass from SolidCraft in phase 4
+F2,1,printed,Canopy / battery cradle,this project,hardware/cad/parts/canopy,PA-CF or PETG,,3D print,phase 4,
+F3,1,printed,Flow sensor mount,this project,hardware/cad/parts/flow-mount,PETG,,3D print,phase 4,
+H1,16,fastener,M2x6 button head screw (motors),,ISO 7380 M2x6,,0.2,,selected,
+H2,4,fastener,M2x20 socket screw + nut (FC stack),,ISO 4762 M2x20,,0.4,,selected,
+H3,4,fastener,M2 rubber grommet / soft mount,,,,0.1,,selected,
+H4,1,hardware,Battery strap 10x130 mm,,,,2,,selected,
+W1,1,hardware,XT30 pigtail 18 AWG,,,,4,,selected,
+W2,1,hardware,JST-SH 4-pin cable 80 mm (link to FC),,,,0.3,,selected,
