@@ -1,7 +1,7 @@
 # Protocol spec
 
 ```
- BAND (ESP32-S3) ──ESP-NOW── LINK BOARD (ESP32-C3) ──MAVLink2 / UART── FC (MicoAir743v2, ArduPilot)
+ BAND (ESP32-S3) ──ESP-NOW── LINK BOARD (ESP32-C6) ──MAVLink2 / UART── FC (MicoAir743v2, ArduPilot)
        │ USB CDC (Web Serial) / BLE
        ▼
    SIMULATOR (raw hand data, runs the same mapping)

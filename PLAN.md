@@ -27,8 +27,8 @@ ngspice 47, FreeRouting), Node 26, pnpm, Docker.
 
 ```
  ┌──────────── BAND (back of hand) ────────────┐        ESP-NOW 2.4 GHz         ┌──────────── DRONE ────────────────────────┐
- │ ICM-42688-P IMU ─┐                           │      commands 100 Hz ─────►   │ LINK BOARD (ESP32-C3)                       │
- │ BMP390 baro ─────┼─► ESP32-S3: sensor fusion │                               │   ESP-NOW rx → MAVLink RC override → FC UART│
+ │ LSM6DSL IMU     ─┐                           │      commands 100 Hz ─────►   │ LINK BOARD (ESP32-C6)                       │
+ │ LPS22DF baro ────┼─► ESP32-S3: sensor fusion │                               │   ESP-NOW rx → MAVLink RC override → FC UART│
  │ button, haptics  │   + gesture state machine │   ◄───── telemetry 10 Hz      │   FC telemetry → back to the band           │
  │ 1S LiPo, USB-C   ┘   + control mapping       │   (altitude, battery, state)  │ MicoAir743v2 AIO FC+ESC (ArduPilot)        │
  └──────────────────────────────────────────────┘                               │   angle mode, baro alt-hold,                │
@@ -69,7 +69,7 @@ Feedback, so you never have to look at a screen:
 
 Engineering details:
 - **Orientation**: Mahony filter on the IMU at 500 Hz, gyro bias calibrated when the hand is still.
-- **Hand height**: complementary filter of vertical acceleration (double-integrated, short term) and the BMP390
+- **Hand height**: complementary filter of vertical acceleration (double-integrated, short term) and the LPS22DF
   (long term, about ±3 cm relative). Drift is limited because height is measured from the engage point and every
   pause/re-engage resets it.
 - **Altitude loop**: the band sends a target altitude. The drone's own baro/ToF altitude comes back as telemetry,
@@ -93,14 +93,14 @@ Engineering details:
 | Link | **Custom link board** (below), stacked on the FC |
 | Battery | 4S 450–650 mAh LiPo, XT30 |
 
-### 4.2 Link board (Via): about 25×25 mm, M2 holes matching the FC stack (25.5 mm)
-- ESP32-C3-MINI-1 module (PCB antenna, kept clear of the frame per Espressif's keep-out)
+### 4.2 Link board (Via) ✅ 30×31 mm, M2 holes matching the FC stack (25.5 mm)
+- ESP32-C6-MINI-1 module (PCB antenna, kept clear of the frame per Espressif's keep-out)
 - 5 V from the FC pad → 3.3 V LDO; reverse-polarity and ESD protection
 - JST-SH 4-pin to the FC UART (MAVLink2 at 460800 baud), status LED, boot/reset pads, USB pads for flashing
 
-### 4.3 Band board (Via): about 35×28 mm
+### 4.3 Band board (Via) ✅ 40×30 mm
 - ESP32-S3-MINI-1 (native USB for flashing and Web Serial, BLE for Web Bluetooth to the sim)
-- ICM-42688-P 6-axis IMU (low noise, 32 kHz ODR capability), BMP390 barometer
+- LSM6DSL 6-axis IMU, LPS22DF barometer (the phase 1 picks ICM-42688-P and BMP390 have no KiCad parts)
 - DRV2605L haptic driver + 8 mm ERM coin motor, RGB LED, one side button
 - 1S LiPo 300 mAh: MCP73831 charger, battery voltage sense, load switch, AP2112K 3.3 V LDO
 - USB-C (UFP, 5.1 kΩ CC pull-downs) with USBLC6-2 ESD protection
@@ -190,7 +190,7 @@ and real hardware, and the plan includes a bring-up checklist for it.
 |---|---|---|---|
 | 1 | **Spec** ✅ | `spec/control-mapping.md` + reference code + 13 fixture scenarios, `spec/protocol.md`, `spec/budgets.md`, `hardware/bom/*.csv` | – |
 | 2 | **Sim, Next.js** | camera + virtual IMU + shared mapping + flight model, placeholder model | 1 |
-| 3 | **PCBs, Via** | band + link boards GREEN, fab files, STEP/GLB | 1 |
+| 3 | **PCBs, Via** ✅ | band + link boards GREEN --strict, Gerbers, JLC BOM/CPL, STEP/GLB (`hardware/pcb/`) | 1 |
 | 4 | **CAD, SolidCraft** | frame, ducts, mounts, band enclosure, purchased-part models, assemblies (imports PCB STEP) | 1, 3 (board outlines can be fixed early) |
 | 5 | **Sim model swap** | export pipeline, exact model in the sim, CI hash check | 2, 3, 4 |
 | 6 | **Firmware** | band + link firmware, ArduPilot params, shared C mapping passing the fixtures | 1 |

@@ -31,7 +31,7 @@ An 850 mAh 4S (≈ 100 g) still fits under 250 g if more flight time is needed.
 | Load | Current |
 |---|---|
 | MTF-01 | 40 mA |
-| Link board (ESP32-C3, radio always on) | 100 mA average, 350 mA peak |
+| Link board (ESP32-C6, radio always on) | 100 mA average, 350 mA peak |
 | **Total** | 140 mA average, < 0.5 A peak |
 
 ## Band
@@ -42,7 +42,7 @@ An 850 mAh 4S (≈ 100 g) still fits under 250 g if more flight time is needed.
 | IMU + baro + LED + haptics (average) | ≈ 8 mA |
 | Battery | 1S 300 mAh LiPo → **≈ 2.5 h** (400 mAh option → ≈ 3.5 h) |
 | Mass: PCB + battery + enclosure + strap | ≈ 25 g *est.* |
-| Size target | ≤ 40 × 32 × 14 mm enclosure |
+| Size | board 40 × 30 mm + 4.5 mm antenna overhang → enclosure about 44 × 39 × 13 mm |
 
 ## Latency (hand motion → motors)
 

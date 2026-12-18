@@ -1,0 +1,40 @@
+* deck: i2c-rise I2C_SCL I2C_SDA
+* The rise time of the band's I2C bus (U1 ESP32-S3, U2 LSM6DSL, U3 LPS22DF, U4 DRV2605L). The last
+* device lets the line go at 1 us; its pull-up then charges the bus capacitance. SDA and SCL have the
+* same pull-up (R4, R5 = 4.7k) and nearly the same load, so 1 line stands for both.
+* UM10204 Rev. 7.0 (NXP, 1 October 2021):
+*   Table 11, page 44: tr is measured from 0.3 VDD to 0.7 VDD; Fast-mode 20 to 300 ns.
+*   Section 7.1, page 50: this circuit gives tr = 0.8473 x Rp x Cb.
+*   Table 10, page 43: a device sinks 3 mA at VOL 0.4 V at the least (VDD over 2 V).
+* The pull-ups go to +3V3 (U6, AP2112K-3.3).
+VDD vdd 0 DC 3.3
+* R5, the SDA pull-up (R4 on SCL is the same value).
+* 1 % thick film at 100 ppm/C at most (typical 0402 chip resistor datasheets, e.g. Yageo RC0402 TCR row).
+R5 vdd sda 4.7k tc1=100u
+* Cb: 4 device pins at 10 pF at most each (Table 10, page 43) and about 35 mm of 0.2 mm track over
+* ground on 1.0 mm FR-4 (about 0.6 pF/cm, 2 pF), rounded up to 60 pF for margin.
+CBUS sda 0 60p
+* SOD is the device that pulls the line low, at its limit: 0.4 V at 3 mA is 0.4 / 0.003 = 133.3 ohm.
+SOD sda 0 ctl 0 SWOD
+.model SWOD SW(Ron=133.3 Roff=1G Vt=0.5 Vh=0.1)
+* Low until 1 us, released until 20 us, then low again.
+VCTL ctl 0 PWL(0 1 1u 1 1.001u 0 20u 0 20.001u 1)
+.tran 1n 24u
+.control
+run
+let vtop = vecmax(v(vdd))
+let v30 = 0.3 * vtop
+let v70 = 0.7 * vtop
+meas tran t30 when v(sda)=$&v30 rise=1
+meas tran t70 when v(sda)=$&v70 rise=1
+let tr = t70 - t30
+meas tran ilow find i(vdd) at=23u
+let isink = abs(ilow)
+let iol = 0.003
+if vtop le 2
+  let iol = 0.002
+end
+let isink_share = isink / iol
+print tr isink isink_share
+.endc
+.end

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Band")(type "KiCad")(uri "${KIPRJMOD}/footprints/Band.pretty")(options "")(descr ""))
+)

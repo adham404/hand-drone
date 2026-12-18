@@ -1,0 +1,14 @@
+{
+  "temperature": {
+    "values": [0, 45],
+    "source": "the band is worn on the hand indoors and outdoors in mild weather: 0 to 45 C, the LiPo cell's own discharge range is wider (-20 to 60 C) and the MCP73831 charges from 0 C"
+  },
+  "tolerance": {
+    "R": 0.01,
+    "C": 0.1,
+    "L": 0.2,
+    "parts": {},
+    "source": "parts list: 1 % thick-film resistors (0402) and X7R/X5R capacitors at 10 %; CBUS stands for the bus capacitance and takes the capacitor tolerance"
+  },
+  "monte_carlo": { "runs": 50, "seed": 1 }
+}
