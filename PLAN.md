@@ -128,7 +128,8 @@ hardware/
     drone-bom.csv            system BOM: purchased parts, printed parts, fasteners, PCBs, cost
     band-bom.csv
 firmware/
-  common/                    control mapping (C), MAVLink, protocol structs, unit tests
+  common/                    control mapping (C), protocol, fusion, link logic, host tests
+  radio/                     ESP-NOW + pairing (shared ESP-IDF component)
   band/                      ESP-IDF: drivers, fusion, gestures, ESP-NOW, haptics, USB/BLE stream
   link/                      ESP-IDF: ESP-NOW ↔ MAVLink bridge, failsafe
   ardupilot/                 params.parm + setup notes
@@ -193,7 +194,7 @@ and real hardware, and the plan includes a bring-up checklist for it.
 | 3 | **PCBs, Via** ✅ | band + link boards GREEN --strict, Gerbers, JLC BOM/CPL, STEP/GLB (`hardware/pcb/`) | 1 |
 | 4 | **CAD, SolidCraft** ✅ | scripted parts (`hardware/cad/`), frame 42.4 g, band enclosure, purchased-part models, both assemblies with 0 interferences, STEP/GLB/3MF | 1, 3 |
 | 5 | **Sim model swap** ✅ (with phase 2) | the sim loads the CAD and PCB GLBs and placement tables directly; `public/models/manifest.json` records each file's hash | 2, 3, 4 |
-| 6 | **Firmware** | band + link firmware, ArduPilot params, shared C mapping passing the fixtures | 1 |
+| 6 | **Firmware** ✅ | `firmware/`: shared C (mapping passes the fixtures, protocol, fusion, link logic: 40 host checks), band (ESP32-S3) and link (ESP32-C6) ESP-IDF apps, ArduPilot params | 1 |
 | 7 | **Manufacturing pack** | BOMs with cost, CPL, drawings, guides, release tag | 3, 4, 6 |
 | 8 | **Bring-up & flight (you)** | bench tests props-off → tethered hover → first flight | 7 + parts in hand |
 

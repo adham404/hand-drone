@@ -61,11 +61,19 @@ from the hand), so a single `event` field is enough.
 
 The simulator feeds `RAW` into its own copy of the mapping, so you can fly the sim with the real band.
 
+## 3b. Pairing packets (unencrypted, broadcast / unicast)
+
+| Packet | Type | Bytes | Fields after the header |
+|---|---|---|---|
+| `PAIR_REQ` band → broadcast | 4 | 14 | band MAC (6), crc |
+| `PAIR_ACK` link → band | 5 | 31 | link MAC (6), LMK (16), channel (1), crc |
+
 ## 4. Radio link (ESP-NOW)
 
 - Fixed Wi-Fi channel (default 1, set over USB). ESP-NOW long-range mode is optional.
-- **Pairing:** power the link board and, within 30 s, hold the band button while switching the band on. The band
-  broadcasts a pair request; the link accepts the first one, and both store the peer MAC and a random LMK in NVS.
+- **Pairing:** power the link board (or press its BOOT button) and, within 30 s, wake the band with its button and
+  keep holding it for 5 s. The band broadcasts `PAIR_REQ`; the link answers the first one with `PAIR_ACK` carrying a
+  random LMK, and both store the peer MAC and the LMK in NVS.
   After that, traffic is unicast and encrypted (ESP-NOW CCMP).
 - **Loss handling on the link board:**
   - no valid `CMD` for 0.2 s → send centred sticks (LOITER holds position and altitude)

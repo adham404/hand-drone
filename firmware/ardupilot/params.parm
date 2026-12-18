@@ -1,0 +1,95 @@
+# Hand-Drone: ArduCopter >= 4.6 on the MicoAir743v2 (target MicoAir743v2), link board on SERIAL4,
+# MTF-01 flow + rangefinder on SERIAL5, optional ELRS test receiver on SERIAL6.
+# Load with Mission Planner / QGroundControl ("Load from file"), reboot, then follow firmware/ardupilot/README.md.
+# Values marked VERIFY depend on the firmware version or how the parts are mounted: check each on the bench.
+
+# --- frame
+FRAME_CLASS,1          # quad
+FRAME_TYPE,1           # X
+MOT_PWM_TYPE,6         # DShot600 (MicoAir743v2 ESC; AM32/BLHeli_S)
+SERVO_BLH_AUTO,1
+MOT_SPIN_ARM,0.06
+MOT_SPIN_MIN,0.08
+MOT_THST_HOVER,0.17    # spec/budgets.md: about 17 % of full thrust; learned in flight (MOT_HOVER_LEARN)
+MOT_HOVER_LEARN,2
+
+# --- link board: MAVLink2 ground station on SERIAL4
+SERIAL4_PROTOCOL,2
+SERIAL4_BAUD,460       # 460800
+SR4_EXTRA1,0           # the link board asks for its streams itself (MAV_CMD_SET_MESSAGE_INTERVAL)
+SR4_POSITION,0
+SR4_EXT_STAT,0
+RC_OVERRIDE_TIME,0.5   # overrides lapse 0.5 s after the last one
+SYSID_MYGCS,255        # the link board's system id: its overrides are accepted
+
+# --- GCS failsafe: the link board goes silent -> land
+FS_GCS_ENABLE,5        # Land
+FS_GCS_TIMEOUT,2       # s, VERIFY: parameter present in 4.6+
+FS_OPTIONS,0
+
+# --- no RC receiver in production
+FS_THR_ENABLE,0        # set 1 when the ELRS test receiver is fitted (bring-up)
+RC_PROTOCOLS,1         # all; harmless without a receiver
+ARMING_CHECK,1         # VERIFY: with no receiver, "RC not calibrated" pre-arm needs RCx_MIN/MAX/TRIM set below
+RC1_MIN,1000
+RC1_MAX,2000
+RC1_TRIM,1500
+RC2_MIN,1000
+RC2_MAX,2000
+RC2_TRIM,1500
+RC3_MIN,1000
+RC3_MAX,2000
+RC3_TRIM,1500
+RC4_MIN,1000
+RC4_MAX,2000
+RC4_TRIM,1500
+RCMAP_ROLL,1
+RCMAP_PITCH,2
+RCMAP_THROTTLE,3
+RCMAP_YAW,4
+RC7_OPTION,46          # RC Override Enable on the test transmitter's switch: low = the safety pilot flies
+
+# --- optical flow + rangefinder (MicoAir MTF-01, MAVLink on SERIAL5)
+SERIAL5_PROTOCOL,1     # MAVLink1 (the MTF-01's "mav-apm" output)
+SERIAL5_BAUD,115
+FLOW_TYPE,5            # MAVLink
+FLOW_ORIENT_YAW,0      # VERIFY: 18000 if mounted in the INAV orientation (MicoAir note); wrong = flyaway
+FLOW_POS_X,0
+FLOW_POS_Y,0
+FLOW_POS_Z,0.03
+RNGFND1_TYPE,10        # MAVLink
+RNGFND1_ORIENT,25      # down
+RNGFND1_MIN_CM,2
+RNGFND1_MAX_CM,400     # indoors; the sensor reaches 8 m in good light
+
+# --- EKF3: position from flow, height from the rangefinder (no GPS indoors)
+AHRS_EKF_TYPE,3
+EK3_ENABLE,1
+EK2_ENABLE,0
+EK3_SRC1_POSXY,0       # none
+EK3_SRC1_VELXY,5       # optical flow
+EK3_SRC1_POSZ,2        # rangefinder
+EK3_SRC1_VELZ,0
+EK3_SRC1_YAW,1         # compass; VERIFY: 3 (GSF) or 1 depending on interference from the motors
+EK3_RNG_USE_HGT,70     # use the rangefinder for height below 70 % of its range
+GPS1_TYPE,0
+
+# --- LOITER feel (the simulator uses the same numbers: sim/lib/sim/flight.ts)
+LOIT_SPEED,250         # cm/s at full stick
+LOIT_ACC_MAX,250       # cm/s/s
+PILOT_SPEED_UP,150     # cm/s
+PILOT_SPEED_DN,100
+LAND_SPEED,50
+PILOT_THR_BHV,0
+THR_DZ,100             # throttle deadzone round mid: hold height
+
+# --- modes: LOITER from the link board; LAND on demand or on failsafe
+FLTMODE_CH,0           # modes come over MAVLink only
+
+# --- battery (MicoAir743v2 onboard sensor)
+BATT_MONITOR,4
+BATT_CAPACITY,650
+BATT_LOW_VOLT,14.0
+BATT_CRT_VOLT,13.2
+BATT_FS_LOW_ACT,2      # RTL -> becomes LAND without GPS
+BATT_FS_CRT_ACT,1      # Land
