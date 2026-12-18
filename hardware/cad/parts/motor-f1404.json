@@ -1,0 +1,192 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 14.0,
+    "height": 1.6,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 1.7,
+    "base": [
+     0,
+     0,
+     -0.05
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.0,
+    "height": 1.2,
+    "base": [
+     4.242640687119286,
+     4.242640687119285,
+     -0.05
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.0,
+    "height": 1.2,
+    "base": [
+     -4.242640687119285,
+     4.242640687119286,
+     -0.05
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.0,
+    "height": 1.2,
+    "base": [
+     -4.242640687119286,
+     -4.242640687119285,
+     -0.05
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.0,
+    "height": 1.2,
+    "base": [
+     4.242640687119284,
+     -4.242640687119286,
+     -0.05
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 12.0,
+    "height": 0.3,
+    "base": [
+     0,
+     0,
+     1.6
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Stator"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 17.9,
+    "height": 11.2,
+    "base": [
+     0,
+     0,
+     1.9
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Bell"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 1.5,
+    "height": 3.5000000000000018,
+    "base": [
+     0,
+     0,
+     13.1
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Shaft"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Base",
+     "Stator"
+    ],
+    "color": "#5f6368",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Bell"
+    ],
+    "color": "#1b1c1e",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Shaft"
+    ],
+    "color": "#c8ccd0",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  }
+ ]
+}

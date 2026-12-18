@@ -9,7 +9,7 @@ change `design.py` and run the commands again, never edit them in KiCad.
 | [link](link/design.py): on the drone, ESP-NOW ↔ MAVLink | 30 × 31 mm, 1.6 mm (+5.4 mm antenna overhang) | 2 | **GREEN --strict** | [link/fab/](link/fab/) |
 | [band](band/design.py): on the hand, IMU + baro + haptics + charger | 40 × 30 mm, 1.0 mm (+4.5 mm antenna overhang) | 2 | **GREEN --strict** (incl. I2C rise-time deck, 60 corner runs) | [band/fab/](band/fab/) |
 
-![band, top](../../docs/images/band-top.png) ![link, top](../../docs/images/link-top.png)
+![band](../../docs/images/band-iso.png) ![link, top](../../docs/images/link-top.png)
 
 ## Rebuild
 
@@ -79,10 +79,11 @@ MOT+/MOT− (1.5 mm pads, coin motor leads), TP1–TP4 on the bottom (UART0 TX/R
 Simulation: `band/sim/i2c_rise.cir`: SDA/SCL rise time with 4.7k pull-ups and 60 pF of bus, 20–300 ns (UM10204
 Fast-mode) held over 0–45 °C and part tolerances.
 
+3D bodies KiCad's library lacks (both ESP32 modules, the USB-C receptacle, the PH connector) are modelled in
+SolidCraft (`hardware/cad/purchased.py`) and attached with `d.model(...)`, so the STEP/GLB exports are complete.
+
 ## Not done yet
 
-- **3D bodies** for the ESP32 modules, the USB-C receptacle and the PH connector: KiCad ships none, so the STEP/GLB
-  exports show their pads only. They are modelled in SolidCraft in phase 4 and attached here.
 - **Ratings and verification** (`workcenter ratings`, `workcenter verify`): hold every part to its datasheet limits.
   The boards pass all gates without them; they are the next level of proof before a production run.
 - First articles: build, power up, flash, and measure before a larger order.

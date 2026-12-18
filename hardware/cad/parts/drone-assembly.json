@@ -1,0 +1,331 @@
+{
+ "commands": [
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "frame.sc",
+    "name": "frame",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "canopy.sc",
+    "name": "canopy",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "motor-f1404.sc",
+    "name": "motor1",
+    "translate": [
+     41.2,
+     41.2,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "prop-76-5-ccw.sc",
+    "name": "prop1",
+    "translate": [
+     41.2,
+     41.2,
+     16.1
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "motor-f1404.sc",
+    "name": "motor2",
+    "translate": [
+     -41.2,
+     41.2,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "prop-76-5-cw.sc",
+    "name": "prop2",
+    "translate": [
+     -41.2,
+     41.2,
+     16.1
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "motor-f1404.sc",
+    "name": "motor3",
+    "translate": [
+     -41.2,
+     -41.2,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "prop-76-5-ccw.sc",
+    "name": "prop3",
+    "translate": [
+     -41.2,
+     -41.2,
+     16.1
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "motor-f1404.sc",
+    "name": "motor4",
+    "translate": [
+     41.2,
+     -41.2,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "prop-76-5-cw.sc",
+    "name": "prop4",
+    "translate": [
+     41.2,
+     -41.2,
+     16.1
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "fc-micoair743v2.sc",
+    "name": "fc",
+    "translate": [
+     0,
+     0,
+     7.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "../../pcb/link/export/link.step",
+    "name": "link",
+    "matrix": [
+     -1.0,
+     -0.0,
+     0,
+     0,
+     0.0,
+     -1.0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     12.6
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "flow-mtf-01.sc",
+    "name": "flow",
+    "translate": [
+     0,
+     0,
+     1.5
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "foot-tpu.sc",
+    "name": "foot1",
+    "translate": [
+     41.2,
+     0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "foot-tpu.sc",
+    "name": "foot2",
+    "translate": [
+     -41.2,
+     0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "foot-tpu.sc",
+    "name": "foot3",
+    "translate": [
+     0,
+     41.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "foot-tpu.sc",
+    "name": "foot4",
+    "translate": [
+     0,
+     -41.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "battery-4s-650.sc",
+    "name": "battery",
+    "translate": [
+     0,
+     0,
+     26.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_fc0",
+    "translate": [
+     -12.75,
+     -12.75,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_link0",
+    "translate": [
+     -12.75,
+     -12.75,
+     8.6
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_fc1",
+    "translate": [
+     12.75,
+     -12.75,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_link1",
+    "translate": [
+     12.75,
+     -12.75,
+     8.6
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_fc2",
+    "translate": [
+     -12.75,
+     12.75,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_link2",
+    "translate": [
+     -12.75,
+     12.75,
+     8.6
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_fc3",
+    "translate": [
+     12.75,
+     12.75,
+     3.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "spacer-m2-4p0.sc",
+    "name": "spacer_link3",
+    "translate": [
+     12.75,
+     12.75,
+     8.6
+    ]
+   }
+  },
+  {
+   "command": "inspect.interference",
+   "params": {
+    "budget_s": 120
+   }
+  }
+ ]
+}

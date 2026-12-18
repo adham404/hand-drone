@@ -1,0 +1,97 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 3.8,
+    "height": 4.600000000000001,
+    "base": [
+     16.6,
+     1.2,
+     10.6
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Button"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 5.4,
+    "height": 0.8,
+    "base": [
+     16.6,
+     1.2,
+     12.3
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Flange"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 5.5,
+    "height": 0.8,
+    "base": [
+     16.6,
+     1.2,
+     14.700000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Cap"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Button",
+    "tools": [
+     "Flange",
+     "Cap"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG",
+    "density_g_cm3": 1.27,
+    "color": "#dfe3e8"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Button"
+    ],
+    "material": "PETG"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Button"
+    ],
+    "color": "#ff7a59"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Button",
+    "point": [
+     16.6,
+     1.2,
+     15.5
+    ]
+   }
+  }
+ ]
+}

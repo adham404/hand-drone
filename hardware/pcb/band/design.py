@@ -194,6 +194,10 @@ def build() -> kicadgen.Design:
     }
 
     _schematic(d)
+    # 3D bodies KiCad's library lacks, modelled in SolidCraft (hardware/cad/purchased.py).
+    d.model("U1", "${KIPRJMOD}/../../cad/export/esp32-s3-mini-1.step", replace=True)
+    d.model("J1", "${KIPRJMOD}/../../cad/export/usb-c-hro-type-c-31-m-12.step", replace=True)
+    d.model("J2", "${KIPRJMOD}/../../cad/export/jst-ph-s2b-ph-sm4-tb.step", replace=True)
     d.zone("GND", layers=("F.Cu", "B.Cu"), connect="solid")
     for text, x, y in (("HAND-DRONE BAND v0.1", 112.0, 116.6),):
         half = 0.42 * len(text) + 0.4

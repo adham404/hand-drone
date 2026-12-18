@@ -114,12 +114,28 @@ def release(board: Path) -> None:
                             "Top" if r["Side"] == "top" else "Bottom", f'{float(r["Rot"]):.1f}'])
 
     pcb = board / f"{name}.kicad_pcb"
+    cx, cy = outline_center(pcb)
     for fmt in ("step", "glb"):
-        cmd = [KICAD_CLI, "pcb", "export", fmt, "--force", "--subst-models", "-o", str(export / f"{name}.{fmt}"), str(pcb)]
+        # Origin at the centre of the board outline, x right, y up (toward the outline's top edge), z up from
+        # the board's bottom face: the frame the SolidCraft assemblies place the boards in.
+        cmd = [KICAD_CLI, "pcb", "export", fmt, "--force", "--subst-models", "--user-origin", f"{cx}x{cy}mm",
+               "-o", str(export / f"{name}.{fmt}"), str(pcb)]
         if fmt == "glb":
             cmd.remove("--subst-models")
         subprocess.run(cmd, check=True, capture_output=True)
     print(f"{name}: fab/ ({len(rows)} BOM lines) and export/{name}.step, export/{name}.glb written")
+
+
+def outline_center(pcb: Path) -> tuple[float, float]:
+    """The centre of the Edge.Cuts outline's bounding box, from the board file's own coordinates."""
+    import re
+
+    xs, ys = [], []
+    for m in re.finditer(r'\((?:gr_line|gr_arc|gr_rect)\b(.*?)\(layer "Edge\.Cuts"\)', pcb.read_text(), re.S):
+        for x, y in re.findall(r"\((?:start|end|mid) ([-\d.]+) ([-\d.]+)\)", m.group(1)):
+            xs.append(float(x))
+            ys.append(float(y))
+    return round((min(xs) + max(xs)) / 2, 4), round((min(ys) + max(ys)) / 2, 4)
 
 
 def main() -> None:

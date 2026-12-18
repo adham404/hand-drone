@@ -1,0 +1,539 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 36.0,
+    "width": 38.5,
+    "height": 1.1999999999999993,
+    "center": [
+     0.0,
+     2.25,
+     13.8
+    ],
+    "body_name": "Lid"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 44.0,
+    "width": 30.5,
+    "height": 1.1999999999999993,
+    "center": [
+     0.0,
+     2.25,
+     13.8
+    ],
+    "body_name": "Lid_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 1.1999999999999993,
+    "base": [
+     -18.0,
+     -13.0,
+     13.200000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lid_c0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 1.1999999999999993,
+    "base": [
+     18.0,
+     -13.0,
+     13.200000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lid_c1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 1.1999999999999993,
+    "base": [
+     -18.0,
+     17.5,
+     13.200000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lid_c2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 1.1999999999999993,
+    "base": [
+     18.0,
+     17.5,
+     13.200000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lid_c3"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "Lid_b",
+     "Lid_c0",
+     "Lid_c1",
+     "Lid_c2",
+     "Lid_c3"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 36.0,
+    "width": 35.0,
+    "height": 1.5099999999999998,
+    "center": [
+     0.0,
+     2.25,
+     12.455000000000002
+    ],
+    "body_name": "Lip"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40.5,
+    "width": 30.5,
+    "height": 1.5099999999999998,
+    "center": [
+     0.0,
+     2.25,
+     12.455000000000002
+    ],
+    "body_name": "Lip_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.5099999999999998,
+    "base": [
+     -18.0,
+     -13.0,
+     11.700000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lip_c0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.5099999999999998,
+    "base": [
+     18.0,
+     -13.0,
+     11.700000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lip_c1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.5099999999999998,
+    "base": [
+     -18.0,
+     17.5,
+     11.700000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lip_c2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.5099999999999998,
+    "base": [
+     18.0,
+     17.5,
+     11.700000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Lip_c3"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lip",
+    "tools": [
+     "Lip_b",
+     "Lip_c0",
+     "Lip_c1",
+     "Lip_c2",
+     "Lip_c3"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 36.0,
+    "width": 33.4,
+    "height": 1.6199999999999992,
+    "center": [
+     0.0,
+     2.249999999999999,
+     12.41
+    ],
+    "body_name": "LipCut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 38.9,
+    "width": 30.5,
+    "height": 1.6199999999999992,
+    "center": [
+     0.0,
+     2.249999999999999,
+     12.41
+    ],
+    "body_name": "LipCut_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.9,
+    "height": 1.6199999999999992,
+    "base": [
+     -18.0,
+     -13.000000000000002,
+     11.600000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LipCut_c0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.9,
+    "height": 1.6199999999999992,
+    "base": [
+     18.0,
+     -13.000000000000002,
+     11.600000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LipCut_c1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.9,
+    "height": 1.6199999999999992,
+    "base": [
+     -18.0,
+     17.5,
+     11.600000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LipCut_c2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.9,
+    "height": 1.6199999999999992,
+    "base": [
+     18.0,
+     17.5,
+     11.600000000000001
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LipCut_c3"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "LipCut",
+    "tools": [
+     "LipCut_b",
+     "LipCut_c0",
+     "LipCut_c1",
+     "LipCut_c2",
+     "LipCut_c3"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lip",
+    "tools": [
+     "LipCut"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "Lip"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 5.0,
+    "height": 5.400000000000001,
+    "base": [
+     17.4,
+     12.4,
+     8.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LBoss0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "LBoss0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.3,
+    "height": 6.6000000000000005,
+    "base": [
+     17.4,
+     12.4,
+     7.9
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "height": 1.06,
+    "base": [
+     17.4,
+     12.4,
+     13.35
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "radius": 2.1,
+    "top_radius": 2.1
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 5.0,
+    "height": 5.400000000000001,
+    "base": [
+     -17.4,
+     -11.0,
+     8.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "LBoss1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "LBoss1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.3,
+    "height": 6.6000000000000005,
+    "base": [
+     -17.4,
+     -11.0,
+     7.9
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "height": 1.06,
+    "base": [
+     -17.4,
+     -11.0,
+     13.35
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "radius": 2.1,
+    "top_radius": 2.1
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.2,
+    "height": 1.4,
+    "base": [
+     16.6,
+     1.2,
+     13.100000000000001
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 1.6,
+    "height": 1.4,
+    "base": [
+     -18.6,
+     1.6,
+     13.100000000000001
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 1.6,
+    "height": 1.4,
+    "base": [
+     -18.4,
+     -4.5,
+     13.100000000000001
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG",
+    "density_g_cm3": 1.27,
+    "color": "#dfe3e8"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Lid"
+    ],
+    "material": "PETG"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Lid"
+    ],
+    "color": "#e8eaed"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Lid",
+    "point": [
+     0,
+     0,
+     14.4
+    ]
+   }
+  }
+ ]
+}

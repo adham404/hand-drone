@@ -1,0 +1,50 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 30,
+    "width": 57,
+    "height": 27,
+    "center": [
+     0,
+     0,
+     13.5
+    ],
+    "body_name": "Pack"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 6,
+    "width": 8,
+    "height": 4,
+    "center": [
+     0,
+     -32.5,
+     3
+    ],
+    "body_name": "Lead"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pack"
+    ],
+    "color": "#283593"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Lead"
+    ],
+    "color": "#b71c1c"
+   }
+  }
+ ]
+}

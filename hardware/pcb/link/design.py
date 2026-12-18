@@ -144,6 +144,8 @@ def build() -> kicadgen.Design:
         x, y, rot = SCHEMATIC[part.ref]
         part.sch_at, part.sch_rot = (x * G, y * G), rot
 
+    # 3D bodies KiCad's library lacks, modelled in SolidCraft (hardware/cad/purchased.py).
+    d.model("U1", "${KIPRJMOD}/../../cad/export/esp32-c6-mini-1.step", replace=True)
     d.zone("GND", layers=("F.Cu", "B.Cu"), connect="solid")
     # The legend on the bottom face, each in a strip no via or bottom track may enter.
     for text, y in (("HAND-DRONE LINK v0.1", 117.0), ("GND 5V TX RX", Y1 - 1.9)):

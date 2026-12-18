@@ -3088,7 +3088,7 @@
 			(uuid "32e4243e-7273-5ff2-81e7-9f3b692e1eb3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-C6-MINI-1.step"
+		(model "${KIPRJMOD}/../../cad/export/esp32-c6-mini-1.step"
 			(offset
 				(xyz 0 0 0)
 			)

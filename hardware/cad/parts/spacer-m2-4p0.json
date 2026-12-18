@@ -1,0 +1,45 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.0,
+    "height": 4.0,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Spacer"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.2,
+    "height": 4.2,
+    "base": [
+     0,
+     0,
+     -0.1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Spacer"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Spacer"
+    ],
+    "color": "#f1f3f4"
+   }
+  }
+ ]
+}

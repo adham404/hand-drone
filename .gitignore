@@ -8,8 +8,9 @@ hardware/pcb/build/
 *-backups/
 *.kicad_prl
 fp-info-cache
-# SolidCraft exports (keep sources, regenerate meshes)
-hardware/cad/export/
+# SolidCraft: backups and scratch measurements (exports are committed: the PCBs and the simulator use them)
+*.sc.bak
+hardware/cad/parts/.*.json
 # Firmware build
 firmware/.pio/
 firmware/build/

@@ -1,0 +1,83 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 15.4,
+    "width": 20.0,
+    "height": 0.8,
+    "corner": [
+     -7.7,
+     -10.25,
+     0
+    ],
+    "body_name": "Module PCB"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 14.8,
+    "width": 14.899999999999999,
+    "height": 1.5999999999999999,
+    "corner": [
+     -7.4,
+     -9.95,
+     0.8
+    ],
+    "body_name": "Shield"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 13.2,
+    "width": 2.9,
+    "height": 0.04,
+    "corner": [
+     -6.6,
+     6.05,
+     0.8
+    ],
+    "body_name": "Antenna"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Module PCB"
+    ],
+    "color": "#1f2a44"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Shield"
+    ],
+    "color": "#c8ccd0",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.35,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Antenna"
+    ],
+    "color": "#c9a227",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  }
+ ]
+}

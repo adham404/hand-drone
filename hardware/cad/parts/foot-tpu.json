@@ -1,0 +1,90 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.0,
+    "height": 6.0,
+    "base": [
+     0,
+     0,
+     -6.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Foot"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 2.3,
+    "height": 6.2,
+    "base": [
+     0,
+     0,
+     -6.1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Foot"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.4,
+    "height": 2.2,
+    "base": [
+     0,
+     0,
+     -6.1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Foot"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "TPU 95A",
+    "density_g_cm3": 1.21,
+    "color": "#202124"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Foot"
+    ],
+    "material": "TPU 95A"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Foot"
+    ],
+    "color": "#202124"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Foot",
+    "point": [
+     3.0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

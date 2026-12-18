@@ -1,0 +1,2263 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40.0,
+    "width": 40.0,
+    "height": 3.0,
+    "center": [
+     0,
+     0,
+     1.5
+    ],
+    "body_name": "Frame"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 97.66559876977152,
+    "width": 7.0,
+    "height": 3.0,
+    "center": [
+     48.83279938488576,
+     0,
+     1.5
+    ],
+    "body_name": "Arm0"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Arm0"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "45.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 22.0,
+    "height": 3.0,
+    "base": [
+     41.2,
+     41.2,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Mount0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke00"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke00"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "165.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke00"
+    ],
+    "translate": [
+     41.2,
+     41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke01"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke01"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-75.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke01"
+    ],
+    "translate": [
+     41.2,
+     41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 79.8,
+    "height": 23.0,
+    "base": [
+     41.2,
+     41.2,
+     0.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Duct0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 78.0,
+    "height": 25.0,
+    "base": [
+     41.2,
+     41.2,
+     -1.0
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Duct0"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 97.66559876977152,
+    "width": 7.0,
+    "height": 3.0,
+    "center": [
+     48.83279938488576,
+     0,
+     1.5
+    ],
+    "body_name": "Arm1"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Arm1"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "135.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 22.0,
+    "height": 3.0,
+    "base": [
+     -41.2,
+     41.2,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Mount1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke10"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke10"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "255.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke10"
+    ],
+    "translate": [
+     -41.2,
+     41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke11"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke11"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "15.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke11"
+    ],
+    "translate": [
+     -41.2,
+     41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 79.8,
+    "height": 23.0,
+    "base": [
+     -41.2,
+     41.2,
+     0.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Duct1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 78.0,
+    "height": 25.0,
+    "base": [
+     -41.2,
+     41.2,
+     -1.0
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Duct1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 97.66559876977152,
+    "width": 7.0,
+    "height": 3.0,
+    "center": [
+     48.83279938488576,
+     0,
+     1.5
+    ],
+    "body_name": "Arm2"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Arm2"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-135.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 22.0,
+    "height": 3.0,
+    "base": [
+     -41.2,
+     -41.2,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Mount2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke20"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke20"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-15.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke20"
+    ],
+    "translate": [
+     -41.2,
+     -41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke21"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke21"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-255.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke21"
+    ],
+    "translate": [
+     -41.2,
+     -41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 79.8,
+    "height": 23.0,
+    "base": [
+     -41.2,
+     -41.2,
+     0.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Duct2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 78.0,
+    "height": 25.0,
+    "base": [
+     -41.2,
+     -41.2,
+     -1.0
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Duct2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 97.66559876977152,
+    "width": 7.0,
+    "height": 3.0,
+    "center": [
+     48.83279938488576,
+     0,
+     1.5
+    ],
+    "body_name": "Arm3"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Arm3"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-45.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 22.0,
+    "height": 3.0,
+    "base": [
+     41.2,
+     -41.2,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Mount3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke30"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke30"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "75.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke30"
+    ],
+    "translate": [
+     41.2,
+     -41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.4,
+    "width": 4.0,
+    "height": 3.0,
+    "center": [
+     19.7,
+     0,
+     1.5
+    ],
+    "body_name": "Spoke31"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke31"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "-165.0 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Spoke31"
+    ],
+    "translate": [
+     41.2,
+     -41.2,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 79.8,
+    "height": 23.0,
+    "base": [
+     41.2,
+     -41.2,
+     0.0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Duct3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 78.0,
+    "height": 25.0,
+    "base": [
+     41.2,
+     -41.2,
+     -1.0
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Duct3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 4.6000000000000085,
+    "height": 23.0,
+    "center": [
+     41.2,
+     0,
+     11.5
+    ],
+    "body_name": "Bridge0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 4.6000000000000085,
+    "height": 23.0,
+    "center": [
+     -41.2,
+     0,
+     11.5
+    ],
+    "body_name": "Bridge1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 4.6000000000000085,
+    "width": 10,
+    "height": 23.0,
+    "center": [
+     0,
+     41.2,
+     11.5
+    ],
+    "body_name": "Bridge2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 4.6000000000000085,
+    "width": 10,
+    "height": 23.0,
+    "center": [
+     0,
+     -41.2,
+     11.5
+    ],
+    "body_name": "Bridge3"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "Arm0",
+     "Mount0",
+     "Spoke00",
+     "Spoke01",
+     "Duct0",
+     "Arm1",
+     "Mount1",
+     "Spoke10",
+     "Spoke11",
+     "Duct1",
+     "Arm2",
+     "Mount2",
+     "Spoke20",
+     "Spoke21",
+     "Duct2",
+     "Arm3",
+     "Mount3",
+     "Spoke30",
+     "Spoke31",
+     "Duct3",
+     "Bridge0",
+     "Bridge1",
+     "Bridge2",
+     "Bridge3"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -12.75,
+     -12.75,
+     3.0
+    ],
+    "diameter": 3.2,
+    "depth": 3.0,
+    "name": "Insert -12.8,-12.8"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -12.75,
+     12.75,
+     3.0
+    ],
+    "diameter": 3.2,
+    "depth": 3.0,
+    "name": "Insert -12.8,+12.8"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     12.75,
+     -12.75,
+     3.0
+    ],
+    "diameter": 3.2,
+    "depth": 3.0,
+    "name": "Insert +12.8,-12.8"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     12.75,
+     12.75,
+     3.0
+    ],
+    "diameter": 3.2,
+    "depth": 3.0,
+    "name": "Insert +12.8,+12.8"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     41.2,
+     41.2,
+     3.0
+    ],
+    "diameter": 6.0,
+    "depth": 3.0,
+    "name": "Shaft 0"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     44.382,
+     44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45.4426,
+     45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     44.91231060122938,
+     44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "45 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     44.91231060122938,
+     44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     38.018,
+     44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     36.9574,
+     45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     37.48768939877063,
+     44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "135 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     37.48768939877063,
+     44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     38.018,
+     38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     36.9574,
+     36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     37.48768939877063,
+     37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "225 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     37.48768939877063,
+     37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     44.382,
+     38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45.4426,
+     36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     44.91231060122938,
+     37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "315 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     44.91231060122938,
+     37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -41.2,
+     41.2,
+     3.0
+    ],
+    "diameter": 6.0,
+    "depth": 3.0,
+    "name": "Shaft 1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -38.018,
+     44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -36.9574,
+     45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -37.48768939877063,
+     44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "45 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -37.48768939877063,
+     44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -44.382,
+     44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -45.4426,
+     45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -44.91231060122938,
+     44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "135 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -44.91231060122938,
+     44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -44.382,
+     38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -45.4426,
+     36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -44.91231060122938,
+     37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "225 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -44.91231060122938,
+     37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -38.018,
+     38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -36.9574,
+     36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -37.48768939877063,
+     37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "315 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -37.48768939877063,
+     37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -41.2,
+     -41.2,
+     3.0
+    ],
+    "diameter": 6.0,
+    "depth": 3.0,
+    "name": "Shaft 2"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -38.018,
+     -38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -36.9574,
+     -36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -37.48768939877063,
+     -37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "45 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -37.48768939877063,
+     -37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -44.382,
+     -38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -45.4426,
+     -36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -44.91231060122938,
+     -37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "135 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -44.91231060122938,
+     -37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -44.382,
+     -44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -45.4426,
+     -45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -44.91231060122938,
+     -44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "225 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -44.91231060122938,
+     -44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -38.018,
+     -44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -36.9574,
+     -45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     -37.48768939877063,
+     -44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "315 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     -37.48768939877063,
+     -44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     41.2,
+     -41.2,
+     3.0
+    ],
+    "diameter": 6.0,
+    "depth": 3.0,
+    "name": "Shaft 3"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     44.382,
+     -38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45.4426,
+     -36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     44.91231060122938,
+     -37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "45 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     44.91231060122938,
+     -37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     38.018,
+     -38.018,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     36.9574,
+     -36.9574,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     37.48768939877063,
+     -37.48768939877063,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "135 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     37.48768939877063,
+     -37.48768939877063,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     38.018,
+     -44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     36.9574,
+     -45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     37.48768939877063,
+     -44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "225 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     37.48768939877063,
+     -44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     44.382,
+     -44.382,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45.4426,
+     -45.4426,
+     3.0
+    ],
+    "diameter": 2.2,
+    "depth": 3.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.5,
+    "width": 2.2,
+    "height": 3.2,
+    "center": [
+     44.91231060122938,
+     -44.91231060122938,
+     1.5
+    ],
+    "body_name": "SlotBox"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SlotBox"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "315 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     44.91231060122938,
+     -44.91231060122938,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Frame",
+    "tools": [
+     "SlotBox"
+    ],
+    "operation": "cut",
+    "keep_tools": false
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     41.2,
+     0,
+     0.0
+    ],
+    "diameter": 3.2,
+    "depth": 4.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -41.2,
+     0,
+     0.0
+    ],
+    "diameter": 3.2,
+    "depth": 4.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     41.2,
+     0.0
+    ],
+    "diameter": 3.2,
+    "depth": 4.0
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     -41.2,
+     0.0
+    ],
+    "diameter": 3.2,
+    "depth": 4.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.0,
+    "width": 39.0,
+    "height": 20.4,
+    "center": [
+     0,
+     0,
+     13.2
+    ],
+    "operation": "cut",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 29.8,
+    "width": 17.5,
+    "height": 1.5,
+    "center": [
+     0,
+     0,
+     0.75
+    ],
+    "operation": "cut",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 3.0,
+    "width": 8.0,
+    "height": 3.2,
+    "center": [
+     16.5,
+     0,
+     1.5
+    ],
+    "operation": "cut",
+    "targets": [
+     "Frame"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PA-CF",
+    "density_g_cm3": 1.17,
+    "color": "#2b2d30"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Frame"
+    ],
+    "material": "PA-CF"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Frame"
+    ],
+    "color": "#2b2d30"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Frame",
+    "point": [
+     41.2,
+     80.7,
+     0.0
+    ]
+   }
+  }
+ ]
+}

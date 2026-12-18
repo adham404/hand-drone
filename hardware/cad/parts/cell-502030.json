@@ -1,0 +1,32 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20.0,
+    "width": 30.0,
+    "height": 5.0,
+    "center": [
+     0,
+     0,
+     2.5
+    ],
+    "body_name": "Cell"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cell"
+    ],
+    "color": "#9aa0a6",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.6,
+     "dielectric_ior": 1.5
+    }
+   }
+  }
+ ]
+}

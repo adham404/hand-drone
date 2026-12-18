@@ -1,0 +1,104 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 6.0,
+    "width": 7.4,
+    "height": 4.8,
+    "corner": [
+     -3.0,
+     -4.6,
+     0
+    ],
+    "body_name": "Housing"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.6,
+    "width": 6.0,
+    "height": 3.2,
+    "center": [
+     -1.0,
+     -1.6,
+     2.6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Housing"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.6,
+    "width": 6.0,
+    "height": 3.2,
+    "center": [
+     1.0,
+     -1.6,
+     2.6
+    ],
+    "operation": "cut",
+    "targets": [
+     "Housing"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.2,
+    "width": 3.0,
+    "height": 0.2,
+    "center": [
+     -3.6,
+     -2.9,
+     0.1
+    ],
+    "body_name": "Tab L"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 1.2,
+    "width": 3.0,
+    "height": 0.2,
+    "center": [
+     3.6,
+     -2.9,
+     0.1
+    ],
+    "body_name": "Tab R"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Housing"
+    ],
+    "color": "#efe9dc"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Tab L",
+     "Tab R"
+    ],
+    "color": "#c8ccd0",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  }
+ ]
+}

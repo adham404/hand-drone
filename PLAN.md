@@ -191,7 +191,7 @@ and real hardware, and the plan includes a bring-up checklist for it.
 | 1 | **Spec** ✅ | `spec/control-mapping.md` + reference code + 13 fixture scenarios, `spec/protocol.md`, `spec/budgets.md`, `hardware/bom/*.csv` | – |
 | 2 | **Sim, Next.js** | camera + virtual IMU + shared mapping + flight model, placeholder model | 1 |
 | 3 | **PCBs, Via** ✅ | band + link boards GREEN --strict, Gerbers, JLC BOM/CPL, STEP/GLB (`hardware/pcb/`) | 1 |
-| 4 | **CAD, SolidCraft** | frame, ducts, mounts, band enclosure, purchased-part models, assemblies (imports PCB STEP) | 1, 3 (board outlines can be fixed early) |
+| 4 | **CAD, SolidCraft** ✅ | scripted parts (`hardware/cad/`), frame 42.4 g, band enclosure, purchased-part models, both assemblies with 0 interferences, STEP/GLB/3MF | 1, 3 |
 | 5 | **Sim model swap** | export pipeline, exact model in the sim, CI hash check | 2, 3, 4 |
 | 6 | **Firmware** | band + link firmware, ArduPilot params, shared C mapping passing the fixtures | 1 |
 | 7 | **Manufacturing pack** | BOMs with cost, CPL, drawings, guides, release tag | 3, 4, 6 |

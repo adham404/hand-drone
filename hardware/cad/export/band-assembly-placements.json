@@ -1,0 +1,74 @@
+{
+ "assembly": "band-assembly",
+ "units": "mm",
+ "frame": "x right, y forward/up the board, z up",
+ "parts": [
+  {
+   "id": "base",
+   "part": "band-base",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rz": 0,
+   "glb": "band-base.glb"
+  },
+  {
+   "id": "lid",
+   "part": "band-lid",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rz": 0,
+   "glb": "band-lid.glb"
+  },
+  {
+   "id": "button",
+   "part": "band-button",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rz": 0,
+   "glb": "band-button.glb"
+  },
+  {
+   "id": "pcb",
+   "part": "band",
+   "at": [
+    0,
+    0,
+    7.0
+   ],
+   "rz": 0,
+   "source": "pcb",
+   "glb": "../pcb/band/export/band.glb"
+  },
+  {
+   "id": "cell",
+   "part": "cell-502030",
+   "at": [
+    -3.0,
+    -0.4,
+    1.5
+   ],
+   "rz": 0,
+   "glb": "cell-502030.glb"
+  },
+  {
+   "id": "motor",
+   "part": "erm-coin-8mm",
+   "at": [
+    14.0,
+    -3.0,
+    1.2
+   ],
+   "rz": 0,
+   "glb": "erm-coin-8mm.glb"
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "assembly": "drone-assembly",
+ "units": "mm",
+ "frame": "x right, y forward/up the board, z up",
+ "parts": [
+  {
+   "id": "frame",
+   "part": "frame",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rz": 0,
+   "glb": "frame.glb"
+  },
+  {
+   "id": "canopy",
+   "part": "canopy",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rz": 0,
+   "glb": "canopy.glb"
+  },
+  {
+   "id": "motor1",
+   "part": "motor-f1404",
+   "at": [
+    41.2,
+    41.2,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "motor-f1404.glb"
+  },
+  {
+   "id": "prop1",
+   "part": "prop-76-5-ccw",
+   "at": [
+    41.2,
+    41.2,
+    16.1
+   ],
+   "rz": 0,
+   "spin": "CCW",
+   "glb": "prop-76-5-ccw.glb"
+  },
+  {
+   "id": "motor2",
+   "part": "motor-f1404",
+   "at": [
+    -41.2,
+    41.2,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "motor-f1404.glb"
+  },
+  {
+   "id": "prop2",
+   "part": "prop-76-5-cw",
+   "at": [
+    -41.2,
+    41.2,
+    16.1
+   ],
+   "rz": 0,
+   "spin": "CW",
+   "glb": "prop-76-5-cw.glb"
+  },
+  {
+   "id": "motor3",
+   "part": "motor-f1404",
+   "at": [
+    -41.2,
+    -41.2,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "motor-f1404.glb"
+  },
+  {
+   "id": "prop3",
+   "part": "prop-76-5-ccw",
+   "at": [
+    -41.2,
+    -41.2,
+    16.1
+   ],
+   "rz": 0,
+   "spin": "CCW",
+   "glb": "prop-76-5-ccw.glb"
+  },
+  {
+   "id": "motor4",
+   "part": "motor-f1404",
+   "at": [
+    41.2,
+    -41.2,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "motor-f1404.glb"
+  },
+  {
+   "id": "prop4",
+   "part": "prop-76-5-cw",
+   "at": [
+    41.2,
+    -41.2,
+    16.1
+   ],
+   "rz": 0,
+   "spin": "CW",
+   "glb": "prop-76-5-cw.glb"
+  },
+  {
+   "id": "fc",
+   "part": "fc-micoair743v2",
+   "at": [
+    0,
+    0,
+    7.0
+   ],
+   "rz": 0,
+   "glb": "fc-micoair743v2.glb"
+  },
+  {
+   "id": "link",
+   "part": "link",
+   "at": [
+    0,
+    0,
+    12.6
+   ],
+   "rz": 180,
+   "source": "pcb",
+   "glb": "../pcb/link/export/link.glb"
+  },
+  {
+   "id": "flow",
+   "part": "flow-mtf-01",
+   "at": [
+    0,
+    0,
+    1.5
+   ],
+   "rz": 0,
+   "glb": "flow-mtf-01.glb"
+  },
+  {
+   "id": "foot1",
+   "part": "foot-tpu",
+   "at": [
+    41.2,
+    0,
+    0.0
+   ],
+   "rz": 0,
+   "glb": "foot-tpu.glb"
+  },
+  {
+   "id": "foot2",
+   "part": "foot-tpu",
+   "at": [
+    -41.2,
+    0,
+    0.0
+   ],
+   "rz": 0,
+   "glb": "foot-tpu.glb"
+  },
+  {
+   "id": "foot3",
+   "part": "foot-tpu",
+   "at": [
+    0,
+    41.2,
+    0.0
+   ],
+   "rz": 0,
+   "glb": "foot-tpu.glb"
+  },
+  {
+   "id": "foot4",
+   "part": "foot-tpu",
+   "at": [
+    0,
+    -41.2,
+    0.0
+   ],
+   "rz": 0,
+   "glb": "foot-tpu.glb"
+  },
+  {
+   "id": "battery",
+   "part": "battery-4s-650",
+   "at": [
+    0,
+    0,
+    26.0
+   ],
+   "rz": 0,
+   "glb": "battery-4s-650.glb"
+  },
+  {
+   "id": "spacer_fc0",
+   "part": "spacer-m2-4p0",
+   "at": [
+    -12.75,
+    -12.75,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_link0",
+   "part": "spacer-m2-4p0",
+   "at": [
+    -12.75,
+    -12.75,
+    8.6
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_fc1",
+   "part": "spacer-m2-4p0",
+   "at": [
+    12.75,
+    -12.75,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_link1",
+   "part": "spacer-m2-4p0",
+   "at": [
+    12.75,
+    -12.75,
+    8.6
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_fc2",
+   "part": "spacer-m2-4p0",
+   "at": [
+    -12.75,
+    12.75,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_link2",
+   "part": "spacer-m2-4p0",
+   "at": [
+    -12.75,
+    12.75,
+    8.6
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_fc3",
+   "part": "spacer-m2-4p0",
+   "at": [
+    12.75,
+    12.75,
+    3.0
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  },
+  {
+   "id": "spacer_link3",
+   "part": "spacer-m2-4p0",
+   "at": [
+    12.75,
+    12.75,
+    8.6
+   ],
+   "rz": 0,
+   "glb": "spacer-m2-4p0.glb"
+  }
+ ]
+}

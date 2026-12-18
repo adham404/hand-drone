@@ -14,7 +14,9 @@ J2,1,PCB part,Battery connector,JST,S2B-PH-SM4-TB,PH 2.0 mm,LCSC,selected,
 SW1,1,PCB part,Tactile switch (top),C&K,PTS810 SJM 250 SMTR LFS,"4.2x3.2 mm, pressed through the enclosure cap",LCSC,selected,
 D3-D4,2,PCB part,Status (green) and charge (red) LEDs,,0603,,LCSC,selected,Replaces the RGB LED
 M5,1,purchased,ERM coin vibration motor 8 mm,generic,,3 V,,selected,
-B2,1,purchased,1S LiPo 300 mAh with PH 2.0 lead,generic,402030 or 502030,,,selected,
-E1,1,printed,Band enclosure (top + bottom + button cap),this project,hardware/cad/parts/band-*,PETG,3D print,phase 4,
-H5,2,fastener,M2x5 screw,,,,,selected,
+B2,1,purchased,1S LiPo 300 mAh with protection board and PH 2.0 lead,generic,502030,5 x 20 x 30 mm,,selected,Pin 1 = + on J2
+E1,1,printed,Band enclosure base,this project,hardware/cad/export/band-base.3mf,"PETG, 7.5 g",3D print,done (v0.1),
+E2,1,printed,Band enclosure lid,this project,hardware/cad/export/band-lid.3mf,"PETG, 2.9 g",3D print,done (v0.1),
+E3,1,printed,Button plunger,this project,hardware/cad/export/band-button.3mf,PETG,3D print,done (v0.1),
+H5,2,fastener,M2x12 countersunk self-tapping screw for plastic (lid through PCB into base),,,,,selected,
 H6,1,hardware,20 mm hook-and-loop strap,,,,,selected,

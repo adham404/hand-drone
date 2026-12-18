@@ -7,15 +7,16 @@ board mass after assembly, thrust and current from a thrust stand.
 
 | Item | Mass | Source |
 |---|---|---|
-| Printed frame + 4 ducts + canopy (PA-CF) | 45 g *est.* | replaced by SolidCraft mass in phase 4 |
+| Printed frame + 4 ducts (PA-CF) | 42.4 g | SolidCraft |
+| Canopy (PA-CF) + 4 TPU feet | 5.1 g | SolidCraft |
 | MicoAir743v2 AIO (FC + 45 A ESC) | 10 g | vendor |
 | 4× T-Motor F1404 3800 KV | 37.4 g | vendor, 9.34 g each incl. cable |
 | 4× 76 mm ducted 5-blade props | 9 g *est.* | |
 | MicoAir MTF-01 flow + ToF | 4.5 g | vendor |
 | Link board | 3 g *est.* | |
 | 4S 650 mAh LiPo, XT30 | 80 g *est.* | typical for the class |
-| Wiring, XT30 lead, M2 screws, grommets, strap | 12 g *est.* | |
-| **Total** | **≈ 201 g** | ~49 g margin |
+| Wiring, XT30 lead, M2 screws, inserts, spacers, grommets, strap | 12 g *est.* | |
+| **Total** | **≈ 204 g** | ~46 g margin |
 
 An 850 mAh 4S (≈ 100 g) still fits under 250 g if more flight time is needed.
 
@@ -41,8 +42,8 @@ An 850 mAh 4S (≈ 100 g) still fits under 250 g if more flight time is needed.
 | Current: ESP32-S3 with the radio always on (needed to receive telemetry) | ≈ 100 mA *est.* |
 | IMU + baro + LED + haptics (average) | ≈ 8 mA |
 | Battery | 1S 300 mAh LiPo → **≈ 2.5 h** (400 mAh option → ≈ 3.5 h) |
-| Mass: PCB + battery + enclosure + strap | ≈ 25 g *est.* |
-| Size | board 40 × 30 mm + 4.5 mm antenna overhang → enclosure about 44 × 39 × 13 mm |
+| Mass: enclosure 10.5 g (SolidCraft) + PCB ≈ 5 g + cell ≈ 6 g + motor 1 g + strap ≈ 4 g | ≈ 27 g |
+| Size | enclosure 44 × 38.5 × 14.4 mm (56 mm across the strap lugs) |
 
 ## Latency (hand motion → motors)
 

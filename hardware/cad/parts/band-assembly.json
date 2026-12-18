@@ -1,0 +1,91 @@
+{
+ "commands": [
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "band-base.sc",
+    "name": "base",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "band-lid.sc",
+    "name": "lid",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "band-button.sc",
+    "name": "button",
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "../../pcb/band/export/band.step",
+    "name": "pcb",
+    "matrix": [
+     1.0,
+     -0.0,
+     0,
+     0,
+     0.0,
+     1.0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     7.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "cell-502030.sc",
+    "name": "cell",
+    "translate": [
+     -3.0,
+     -0.4,
+     1.5
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "erm-coin-8mm.sc",
+    "name": "motor",
+    "translate": [
+     14.0,
+     -3.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "command": "inspect.interference",
+   "params": {
+    "budget_s": 120
+   }
+  }
+ ]
+}

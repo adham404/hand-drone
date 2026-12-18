@@ -1,0 +1,73 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 29.3,
+    "width": 17.0,
+    "height": 1.2,
+    "center": [
+     0,
+     0,
+     -0.6
+    ],
+    "body_name": "Flow PCB"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 7.0,
+    "width": 7.0,
+    "height": 4.0,
+    "center": [
+     -5.0,
+     0,
+     -3.2
+    ],
+    "body_name": "Lens"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 4.4,
+    "width": 2.4,
+    "height": 1.5,
+    "center": [
+     7.0,
+     0,
+     -1.95
+    ],
+    "body_name": "ToF"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Flow PCB"
+    ],
+    "color": "#0b3d91"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Lens"
+    ],
+    "color": "#1b1c1e"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ToF"
+    ],
+    "color": "#1b1c1e"
+   }
+  }
+ ]
+}

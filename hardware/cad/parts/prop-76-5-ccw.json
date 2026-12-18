@@ -1,0 +1,358 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 7.0,
+    "height": 5.5,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Hub"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 1.6,
+    "height": 5.7,
+    "base": [
+     0,
+     0,
+     -0.1
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Hub"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 34.8,
+    "width": 7.0,
+    "height": 0.9,
+    "center": [
+     20.4,
+     0,
+     2.8
+    ],
+    "body_name": "Blade1"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade1"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "16.0 deg",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     0,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade1"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 34.8,
+    "width": 7.0,
+    "height": 0.9,
+    "center": [
+     20.4,
+     0,
+     2.8
+    ],
+    "body_name": "Blade2"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade2"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "16.0 deg",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     0,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade2"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "72 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 34.8,
+    "width": 7.0,
+    "height": 0.9,
+    "center": [
+     20.4,
+     0,
+     2.8
+    ],
+    "body_name": "Blade3"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade3"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "16.0 deg",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     0,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade3"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "144 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 34.8,
+    "width": 7.0,
+    "height": 0.9,
+    "center": [
+     20.4,
+     0,
+     2.8
+    ],
+    "body_name": "Blade4"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade4"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "16.0 deg",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     0,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade4"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "216 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 34.8,
+    "width": 7.0,
+    "height": 0.9,
+    "center": [
+     20.4,
+     0,
+     2.8
+    ],
+    "body_name": "Blade5"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade5"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "16.0 deg",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "origin": [
+     0,
+     0,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Blade5"
+    ],
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "angle": "288 deg",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Hub",
+    "tools": [
+     "Blade1",
+     "Blade2",
+     "Blade3",
+     "Blade4",
+     "Blade5"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Hub"
+    ],
+    "color": "#f28b30"
+   }
+  }
+ ]
+}
