@@ -189,10 +189,10 @@ and real hardware, and the plan includes a bring-up checklist for it.
 | # | Phase | Output | Depends on |
 |---|---|---|---|
 | 1 | **Spec** ✅ | `spec/control-mapping.md` + reference code + 13 fixture scenarios, `spec/protocol.md`, `spec/budgets.md`, `hardware/bom/*.csv` | – |
-| 2 | **Sim, Next.js** | camera + virtual IMU + shared mapping + flight model, placeholder model | 1 |
+| 2 | **Sim, Next.js** ✅ | `sim/`: camera, keyboard and USB-band input, virtual IMU, TS mapping passing the fixtures, LOITER flight model, CAD models from the exports, Inspect view, Pages workflow | 1 |
 | 3 | **PCBs, Via** ✅ | band + link boards GREEN --strict, Gerbers, JLC BOM/CPL, STEP/GLB (`hardware/pcb/`) | 1 |
 | 4 | **CAD, SolidCraft** ✅ | scripted parts (`hardware/cad/`), frame 42.4 g, band enclosure, purchased-part models, both assemblies with 0 interferences, STEP/GLB/3MF | 1, 3 |
-| 5 | **Sim model swap** | export pipeline, exact model in the sim, CI hash check | 2, 3, 4 |
+| 5 | **Sim model swap** ✅ (with phase 2) | the sim loads the CAD and PCB GLBs and placement tables directly; `public/models/manifest.json` records each file's hash | 2, 3, 4 |
 | 6 | **Firmware** | band + link firmware, ArduPilot params, shared C mapping passing the fixtures | 1 |
 | 7 | **Manufacturing pack** | BOMs with cost, CPL, drawings, guides, release tag | 3, 4, 6 |
 | 8 | **Bring-up & flight (you)** | bench tests props-off → tethered hover → first flight | 7 + parts in hand |

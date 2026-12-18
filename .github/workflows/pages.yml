@@ -1,9 +1,9 @@
-name: Deploy simulation to GitHub Pages
+name: Simulator (test, build, deploy to GitHub Pages)
 
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,20 +12,42 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sim
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sim/package-lock.json
+      - run: npm ci
+      # the control mapping (TypeScript port) against spec/fixtures, the virtual IMU, flight model and band protocol
+      - run: npm test
+      - run: npm run typecheck
+      # models come from hardware/cad/export and hardware/pcb/*/export (scripts/sync-assets.mjs, run by prebuild)
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: sim/out
+
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
       - id: deployment
         uses: actions/deploy-pages@v4
