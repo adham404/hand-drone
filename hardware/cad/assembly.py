@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 
@@ -30,9 +31,9 @@ def assemble(name: str, placements: list[dict]) -> dict:
             c, s_ = math.cos(math.radians(pl["rz"])), math.sin(math.radians(pl["rz"]))
             x, y, z = pl["at"]
             matrix = [round(c, 12), round(-s_, 12), 0, x, round(s_, 12), round(c, 12), 0, y, 0, 0, 1, z]
-            p.cmd("file.insert_step", path=str(path), name=pl["id"], matrix=matrix)
+            p.cmd("file.insert_step", path=os.path.relpath(path, PARTS), name=pl["id"], matrix=matrix)
         else:
-            params = {"path": str(PARTS / f"{pl['part']}.sc"), "name": pl["id"], "translate": pl["at"]}
+            params = {"path": f"{pl['part']}.sc", "name": pl["id"], "translate": pl["at"]}
             if pl["rz"]:
                 params.update(axis=[0, 0, 1], angle=f"{pl['rz']} deg", origin=[0, 0, 0])
             p.cmd("component.insert_design", **params)
@@ -40,7 +41,8 @@ def assemble(name: str, placements: list[dict]) -> dict:
     script = PARTS / f"{name}.json"
     script.write_text(json.dumps({"commands": p.commands}, indent=1) + "\n")
     res = PARTS / f".{name}.results.json"
-    r = subprocess.run([CLI, "run", str(script), "--quiet", "--results", "--json-out", str(res),
+    # paths in the script are relative to parts/ (--script-relative): nothing machine-specific is written
+    r = subprocess.run([CLI, "run", str(script), "--script-relative", "--quiet", "--results", "--json-out", str(res),
                         "--save", str(PARTS / f"{name}.sc"),
                         "--out", str(EXPORT / f"{name}.step"), "--out", str(EXPORT / f"{name}.glb")],
                        capture_output=True, text=True)
