@@ -7,7 +7,7 @@ import { Engine, type Source } from "@/lib/engine";
 import type { MappingEvent } from "@/lib/control/mapping";
 import { startCamera, type CameraHandle } from "@/lib/input/camera";
 import { connectBand } from "@/lib/input/serialBand";
-import type { Landmark } from "@/lib/input/virtualImu";
+import { HandRecorder, RECORD_SECONDS } from "@/lib/input/recorder";
 import { loadTable, type PlacementTable } from "./CadAssembly";
 import type { View } from "./Scene";
 
@@ -105,6 +105,8 @@ export default function SimApp() {
   const cam = useRef<CameraHandle | null>(null);
   const serial = useRef<{ stop: () => Promise<void> } | null>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
+  const recorder = useRef<HandRecorder | null>(null);
+  const [recording, setRecording] = useState(false);
   const audio = useRef<AudioContext | null>(null);
 
   useEffect(() => {
@@ -147,6 +149,8 @@ export default function SimApp() {
     if (!audio.current) audio.current = new AudioContext();
     cam.current?.stop();
     cam.current = null;
+    recorder.current = null;
+    setRecording(false);
     await serial.current?.stop();
     serial.current = null;
     e.source = s;
@@ -155,11 +159,16 @@ export default function SimApp() {
     if (s === "camera") {
       setStatus("Loading the hand model…");
       try {
-        cam.current = await startCamera((r, t) => {
-          const world = r.worldLandmarks?.[0] as Landmark[] | undefined;
-          const image = r.landmarks?.[0] as Landmark[] | undefined;
-          e.imu.update(e.t, world ?? null, image ?? null);
-          void t;
+        cam.current = await startCamera((time, f) => {
+          if (f) e.imu.update(e.t, f, e.out.mode === "ENGAGED");
+          const rec = recorder.current;
+          if (rec?.add(time, f, e)) {
+            recorder.current = null;
+            setRecording(false);
+            const url = URL.createObjectURL(new Blob([rec.json(e)], { type: "application/json" }));
+            Object.assign(document.createElement("a"), { href: url, download: "hand-recording.json" }).click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
         }, overlay.current);
         setStatus("");
       } catch (err) {
@@ -235,8 +244,15 @@ export default function SimApp() {
       </nav>
 
       <aside className="panel inputs">
-        {source === "camera" && <canvas ref={overlay} width={320} height={240} className="cam" />}
-        {source !== "camera" && <canvas ref={overlay} width={1} height={1} hidden />}
+        {/* always the same canvas: the camera starts drawing on it before React shows it */}
+        <div className="cambox" hidden={source !== "camera"}>
+          <canvas ref={overlay} width={320} height={240} className="cam" />
+          <span>{snap?.present ? `${e.imu.hand.toLowerCase()} hand` : "no hand"}</span>
+          <button disabled={recording || !!status} title="Saves hand points, not video, to a file on this computer"
+            onClick={() => { recorder.current = new HandRecorder(); setRecording(true); }}>
+            {recording ? "Recording…" : `Record ${RECORD_SECONDS} s`}
+          </button>
+        </div>
         <div className="band">{/* the band loads after the drone, so take-off unlocks sooner */}<Contain><BandView engine={e} table={ready ? band : null} /></Contain><span>your band</span></div>
         {source !== "band" && (
           <button className="bandbtn" disabled={!ready} onPointerDown={() => hold(true)} onPointerUp={() => hold(false)} onPointerLeave={() => hold(false)}>
@@ -275,8 +291,8 @@ function Settings({ engine, onChange }: { engine: Engine; onChange: () => void }
   return (
     <div className="settings">
       <label className="row">Hand
-        <select value={o.hand} onChange={(ev) => { o.hand = ev.target.value as "Right" | "Left"; onChange(); }}>
-          <option>Right</option><option>Left</option>
+        <select value={o.hand} onChange={(ev) => { o.hand = ev.target.value as "Auto" | "Right" | "Left"; onChange(); }}>
+          <option>Auto</option><option>Right</option><option>Left</option>
         </select>
       </label>
       {num("Height gain", p.heightGain, (v) => (p.heightGain = v), 1, 10, 0.5, "×")}
@@ -284,7 +300,7 @@ function Settings({ engine, onChange }: { engine: Engine; onChange: () => void }
       {num("Deadzone", p.tiltDeadzoneDeg, (v) => (p.tiltDeadzoneDeg = v), 2, 15, 1, "°")}
       {num("Max speed", f.speed, (v) => (f.speed = v), 0.5, 5, 0.25, " m/s")}
       {num("Wind →", f.wind[0], (v) => (f.wind = [v, f.wind[1]]), -2, 2, 0.25, " m/s")}
-      {num("Camera smoothing", o.smoothing, (v) => (o.smoothing = v), 0.1, 1, 0.05)}
+      {num("Steadiness", o.steadiness, (v) => (o.steadiness = v), 0.5, 3, 0.25, "×")}
     </div>
   );
 }

@@ -50,68 +50,149 @@ export function quatFromBasis(X: Vec3, Y: Vec3, Z: Vec3): Quat {
 }
 
 /**
- * Hand orientation from MediaPipe's world landmarks (metres, hand-centred): 0 wrist, 5 index knuckle,
- * 9 middle knuckle, 17 little-finger knuckle.
+ * Hand orientation from MediaPipe's world landmarks (metres, hand-centred). Every point of the rigid palm takes
+ * part, so one badly tracked point cannot swing the result: 0 wrist, 5/9/13/17 index to little-finger knuckles.
  */
 export function handQuat(world: Landmark[], hand: Handedness): Quat {
-  const p0 = camToWorld(world[0]), p5 = camToWorld(world[5]), p9 = camToWorld(world[9]), p17 = camToWorld(world[17]);
-  const X = norm(sub(p9, p0));
-  // across the palm, pointing left when the palm faces down, for either hand
-  const across = hand === "Right" ? sub(p5, p17) : sub(p17, p5);
+  const [p0, p5, p9, p13, p17] = [0, 5, 9, 13, 17].map((i) => camToWorld(world[i]));
+  // fingers: wrist to the middle of the three central knuckles (their sideways offsets cancel)
+  const X = norm([0, 1, 2].map((k) => (p5[k] + p9[k] + p13[k]) / 3 - p0[k]) as Vec3);
+  // across the palm: the least-squares line through the four knuckles, little finger -> index
+  const line = [0, 1, 2].map((k) => 3 * (p5[k] - p17[k]) + (p9[k] - p13[k])) as Vec3;
+  // pointing left when the palm faces down, for either hand
+  const across: Vec3 = hand === "Right" ? line : [-line[0], -line[1], -line[2]];
   const Z = norm(cross(X, across));
   const Y = cross(Z, X);
   return quatFromBasis(X, Y, Z);
 }
 
-/** Spherical interpolation, for smoothing the camera's jitter. */
-export function slerp(a: Quat, b: Quat, t: number): Quat {
-  let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
-  let bb = b;
-  if (dot < 0) {
-    dot = -dot;
-    bb = [-b[0], -b[1], -b[2], -b[3]];
-  }
-  if (dot > 0.9995) {
-    return qNormalize([a[0] + t * (bb[0] - a[0]), a[1] + t * (bb[1] - a[1]), a[2] + t * (bb[2] - a[2]), a[3] + t * (bb[3] - a[3])]);
-  }
-  const th = Math.acos(dot), s = Math.sin(th);
-  const wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
-  return [wa * a[0] + wb * bb[0], wa * a[1] + wb * bb[1], wa * a[2] + wb * bb[2], wa * a[3] + wb * bb[3]];
+/**
+ * Metres per image height at the hand's distance: the tracker gives the hand both in metres and in the picture, so
+ * the ratio of the two sizes is the scale. aspect = image width / height.
+ */
+export function metresPerImageHeight(world: Landmark[], image: Landmark[], aspect: number): number | null {
+  const spread = (pts: Landmark[], kx: number) => {
+    const n = pts.length, mx = pts.reduce((a, p) => a + p.x, 0) / n, my = pts.reduce((a, p) => a + p.y, 0) / n;
+    return Math.sqrt(pts.reduce((a, p) => a + (kx * (p.x - mx)) ** 2 + (p.y - my) ** 2, 0) / n);
+  };
+  const w = spread(world, 1), im = spread(image, aspect);
+  if (!(im > 0.005) || !(w > 0.005)) return null;
+  const s = w / im;
+  return s > 0.1 && s < 3 ? s : null; // about 12 cm to 3.6 m away: outside that it is a tracking error
 }
 
 /** The hand turned palm-up: what the mapping is fed when the hand leaves the frame, so the drone pauses. */
 export const PALM_UP: Quat = [0, 1, 0, 0];
 
 export interface VirtualImuOptions {
-  hand: Handedness;
-  /** metres of hand height per full image height (about the camera's view height at arm's length) */
-  heightScale: number;
-  /** smoothing per camera frame, 0 (frozen) .. 1 (raw) */
-  smoothing: number;
+  /** which hand is flying; "Auto" asks the tracker */
+  hand: Handedness | "Auto";
+  /** 1 = default; higher holds a still hand steadier, lower reacts faster */
+  steadiness: number;
   /** seconds without a hand before it counts as gone (the drone pauses) */
   lostAfter: number;
 }
 
-export const DEFAULT_IMU_OPTIONS: VirtualImuOptions = { hand: "Right", heightScale: 0.45, smoothing: 0.45, lostAfter: 0.3 };
+export const DEFAULT_IMU_OPTIONS: VirtualImuOptions = { hand: "Auto", steadiness: 1, lostAfter: 0.3 };
+
+/** One camera result. time is the camera's clock in seconds: the simulator's own clock can pause. */
+export interface HandFrame {
+  time: number;
+  world: Landmark[];
+  image: Landmark[];
+  /** image width / height */
+  aspect: number;
+  /** the tracker's guess at which hand this is, and how sure it is (0..1) */
+  label?: Handedness;
+  score?: number;
+}
+
+// Adaptive smoothing (the "1 euro" filter, Casiez et al. 2012): the cutoff rises with speed, so a still hand is
+// steady and a moving one is not held back. Tuned in tests/virtualImu.test.ts.
+const RATE_CUTOFF = 1.0; // Hz, for the speed estimate
+// Hz, Hz per rad/s, and the rad/s of tracking noise to ignore about the hand's x (sideways tilt, measured across the
+// narrow palm, so the noisiest), y (forward tilt) and z (twist)
+const ANGLE = { min: 0.9, gain: 3.2, idle: [0.5, 0.3, 0.3] };
+const HEIGHT = { min: 0.9, gain: 14, idle: 0.01 }; // Hz, Hz per m/s, m/s to ignore
+const SCALE_CUTOFF = 0.3; // Hz: the distance to the camera changes slowly
+const VOTES = 3; // summed certainty that decides, or changes, which hand it is
+
+const blend = (cutoff: number, dt: number) => 1 - Math.exp(-2 * Math.PI * cutoff * dt);
+
+/** The rotation from a to b as an axis times an angle (rad), in a's frame. */
+function turn(a: Quat, b: Quat): Vec3 {
+  let [w, x, y, z] = qMul([a[0], -a[1], -a[2], -a[3]], b);
+  if (w < 0) [w, x, y, z] = [-w, -x, -y, -z];
+  const n = Math.hypot(x, y, z);
+  if (n < 1e-9) return [0, 0, 0];
+  const k = (2 * Math.atan2(n, w)) / n;
+  return [x * k, y * k, z * k];
+}
 
 /** Stateful filter: feed it each camera result, read q and h every control tick. */
 export class VirtualImu {
   q: Quat = PALM_UP;
   h = 0;
-  seen = false;
+  /** the hand in use, once known */
+  hand: Handedness = "Right";
   lastSeen = -Infinity;
   opts: VirtualImuOptions;
+  private seen = false;
+  private time = 0;
+  private rawQ: Quat = PALM_UP;
+  private rawH = 0;
+  private wristY = 0;
+  private spin: Vec3 = [0, 0, 0];
+  private lift = 0;
+  private scale = 0.45;
+  private votes = 0; // + right, - left
   constructor(opts: VirtualImuOptions = DEFAULT_IMU_OPTIONS) {
     this.opts = opts;
   }
 
-  update(t: number, world: Landmark[] | null, image: Landmark[] | null): void {
-    if (!world || !image) return;
-    const q = handQuat(world, this.opts.hand);
-    const h = (0.5 - image[9].y) * this.opts.heightScale;
-    const a = this.opts.smoothing;
-    this.q = this.seen ? slerp(this.q, q, a) : q;
-    this.h = this.seen ? this.h + a * (h - this.h) : h;
+  /** t: the simulator's clock. flying: the drone is following the hand, so do not change which hand it is. */
+  update(t: number, f: HandFrame, flying = false): void {
+    const dt = f.time - this.time;
+    if (this.seen && dt <= 0) return;
+    const fresh = !this.seen || dt > this.opts.lostAfter;
+    if (fresh) this.votes = 0;
+
+    const before = this.hand;
+    if (this.opts.hand !== "Auto") this.hand = this.opts.hand;
+    else if (f.label) {
+      this.votes = Math.max(-VOTES, Math.min(VOTES, this.votes + (f.label === "Right" ? 1 : -1) * (f.score ?? 1)));
+      const says: Handedness = this.votes > 0 ? "Right" : "Left";
+      if (!flying && (fresh || Math.abs(this.votes) >= VOTES * 0.99)) this.hand = says;
+    }
+
+    const q = handQuat(f.world, this.hand);
+    const y = f.image[0].y; // the wrist: tilting the hand does not move it
+    const s = metresPerImageHeight(f.world, f.image, f.aspect);
+    if (fresh || before !== this.hand) {
+      // a new hand: start here. h carries on from its last value; only its changes matter.
+      if (s) this.scale = s;
+      this.q = q;
+      this.spin = [0, 0, 0];
+      this.lift = 0;
+      this.rawH = this.h;
+    } else {
+      if (s) this.scale += blend(SCALE_CUTOFF, dt) * (s - this.scale);
+      // height adds up from movements, so a change of scale alone does not move the drone
+      const dh = (this.wristY - y) * this.scale;
+      this.rawH += dh;
+      const r = blend(RATE_CUTOFF, dt), w = turn(this.rawQ, q);
+      this.spin = this.spin.map((v, k) => v + r * (w[k] / dt - v)) as Vec3;
+      this.lift += r * (dh / dt - this.lift);
+      const steady = Math.max(0.1, this.opts.steadiness);
+// each axis on its own, so noise about one does not loosen the others
+      const left = turn(this.q, q).map((v, k) => v * blend(ANGLE.min / steady + ANGLE.gain * Math.max(0, Math.abs(this.spin[k]) - ANGLE.idle[k]), dt));
+      const half = Math.hypot(...left) / 2, sinc = half < 1e-9 ? 0.5 : Math.sin(half) / (2 * half);
+      this.q = qNormalize(qMul(this.q, [Math.cos(half), left[0] * sinc, left[1] * sinc, left[2] * sinc]));
+      this.h += blend(HEIGHT.min / steady + HEIGHT.gain * Math.max(0, Math.abs(this.lift) - HEIGHT.idle), dt) * (this.rawH - this.h);
+    }
+    this.rawQ = q;
+    this.wristY = y;
+    this.time = f.time;
     this.seen = true;
     this.lastSeen = t;
   }

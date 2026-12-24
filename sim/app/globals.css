@@ -32,6 +32,10 @@ dt { color: var(--muted); } dd { margin: 0; text-align: right; } dd small { colo
 .settings { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
 .inputs { right: 14px; bottom: 14px; width: 300px; display: grid; gap: 8px; }
 .cam { width: 100%; border-radius: 8px; background: #000; }
+.cambox { position: relative; }
+.cambox[hidden] { display: none; }
+.cambox span { position: absolute; left: 8px; top: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--panel); }
+.cambox button { position: absolute; right: 6px; bottom: 10px; padding: 3px 8px; font-size: 11px; background: var(--panel); }
 .band { height: 170px; position: relative; border-radius: 8px; background: #181c24; overflow: hidden; }
 .band span { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: var(--muted); }
 .bandbtn { padding: 12px; font-weight: 600; background: #2b3442; user-select: none; touch-action: none; }

@@ -2,6 +2,7 @@
 
 import type { HandLandmarker, HandLandmarkerResult } from "@mediapipe/tasks-vision";
 import { asset } from "../assets.ts";
+import type { HandFrame, Handedness } from "./virtualImu.ts";
 
 // Google's published hand model (float16, about 7.8 MB), fetched by the browser on first use.
 const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
@@ -15,7 +16,7 @@ const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [
   [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 
 export async function startCamera(
-  onResult: (r: HandLandmarkerResult, t: number) => void,
+  onFrame: (time: number, f: HandFrame | null) => void,
   overlay: HTMLCanvasElement | null,
 ): Promise<CameraHandle> {
   const { FilesetResolver, HandLandmarker } = await import("@mediapipe/tasks-vision");
@@ -46,7 +47,7 @@ export async function startCamera(
       last = video.currentTime;
       const now = performance.now();
       const r = lm.detectForVideo(video, now);
-      onResult(r, now / 1000);
+      onFrame(now / 1000, toFrame(r, now / 1000, video.videoWidth / video.videoHeight));
       if (ctx && overlay) draw(ctx, overlay, video, r);
     }
     requestAnimationFrame(loop);
@@ -60,6 +61,12 @@ export async function startCamera(
       lm.close();
     },
   };
+}
+
+function toFrame(r: HandLandmarkerResult, time: number, aspect: number): HandFrame | null {
+  const world = r.worldLandmarks?.[0], image = r.landmarks?.[0], side = r.handedness?.[0]?.[0];
+  if (!world || !image) return null;
+  return { time, world, image, aspect, label: side?.categoryName as Handedness | undefined, score: side?.score };
 }
 
 function draw(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, video: HTMLVideoElement, r: HandLandmarkerResult) {

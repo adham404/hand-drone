@@ -19,5 +19,9 @@ npm test           # mapping fixtures + unit tests
 npm run build      # static export in out/ (GitHub Pages)
 ```
 
+Camera: tilt comes from the whole palm, height from the wrist, scaled by how large the hand looks; the hand (left or
+right) is recognised by itself. **Record 10 s** saves the tracked hand points and the resulting commands as JSON (no
+picture, nothing uploaded), for tuning `lib/input/virtualImu.ts` against real hands.
+
 Keyboard: Space = the band's button (hold 1 s: take off / land; double-tap: emergency stop), W/S A/D tilt,
 Q/E twist, R/F raise/lower, P palm up/down.
