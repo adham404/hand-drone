@@ -8,7 +8,7 @@
     "prebuild": "node scripts/sync-assets.mjs",
     "build": "next build",
     "start": "npx serve out",
-    "test": "node --test tests/ && node ../spec/tools/check-fixtures.mjs lib/control/mapping.ts",
+    "test": "node --test \"tests/*.test.ts\" && node ../spec/tools/check-fixtures.mjs lib/control/mapping.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

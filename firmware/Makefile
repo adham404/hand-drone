@@ -1,6 +1,6 @@
 # Host tests of the shared firmware code: make -C firmware test
 CC ?= cc
-CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -Wno-unused-parameter
+CFLAGS ?= -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-unused-parameter
 COMMON := common/src/mapping.c common/src/protocol.c common/src/fusion.c common/src/link_logic.c
 TESTS := $(wildcard common/tests/*.c)
 BUILD := build/host
