@@ -40,8 +40,13 @@ function cue(ctx: AudioContext | null, e: MappingEvent) {
 
 interface Snap {
   mode: string; alt: number; target: number; speed: number; volts: number; armed: boolean;
-  roll: number; pitch: number; yaw: number; climb: number; present: boolean; log: { t: number; text: string }[];
+  roll: number; pitch: number; yaw: number; climb: number; present: boolean; leaving: string | null; log: { t: number; text: string }[];
 }
+
+const LEAVING: Record<string, string> = {
+  bottom: "Raise your hand: it is leaving the camera picture", top: "Lower your hand a little: the camera cannot read its tilt at lens height",
+  side: "Move your hand to the middle: tilt is read best there",
+};
 
 const HINT: Record<string, Record<Source, string>> = {
   LANDED: {
@@ -117,7 +122,7 @@ export default function SimApp() {
       const d = e.drone, o = e.out;
       setSnap({
         mode: o.mode, alt: d.pos[2], target: o.targetAlt, speed: Math.hypot(d.vel[0], d.vel[1]), volts: d.volts,
-        armed: d.armed, roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present,
+        armed: d.armed, roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present, leaving: e.imu.leaving,
         log: e.log.map((l) => ({ t: l.t, text: l.text })),
       });
     }, 100);
@@ -208,7 +213,7 @@ export default function SimApp() {
         </div>
         {status && <p className="status">{status}</p>}
         <div className={`mode m-${mode}`}>{mode}</div>
-        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : HINT[mode][source]}</p>
+        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : source === "camera" && snap?.present && snap.leaving ? LEAVING[snap.leaving] : HINT[mode][source]}</p>
         <dl>
           <dt>Altitude</dt><dd>{snap ? `${snap.alt.toFixed(2)} m` : "–"}<small> → {snap?.target.toFixed(2) ?? "–"}</small></dd>
           <dt>Speed</dt><dd>{snap ? `${snap.speed.toFixed(2)} m/s` : "–"}</dd>
@@ -272,7 +277,7 @@ export default function SimApp() {
             <li><b>Stop:</b> turn your palm up. The drone hovers where it is; turn your palm down again to carry on from wherever your arm is.</li>
             <li><b>Land:</b> hold the button for 1 second. <b>Emergency stop:</b> press it twice quickly.</li>
           </ol>
-          <p>Camera mode reads your hand the way the band&apos;s motion sensor will. Keyboard mode moves a virtual hand. The drone and band are drawn from the same SolidCraft and KiCad files the hardware is made from; <b>Inspect CAD</b> takes it apart.</p>
+          <p>For the camera, hold your hand in the lower middle of the picture, fingers toward the screen. Camera mode reads your hand the way the band&apos;s motion sensor will. Keyboard mode moves a virtual hand. The drone and band are drawn from the same SolidCraft and KiCad files the hardware is made from; <b>Inspect CAD</b> takes it apart.</p>
         </section>
       )}
     </main>

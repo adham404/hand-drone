@@ -15,6 +15,10 @@ export interface CameraHandle {
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
   [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 
+// Fingers pointing at the camera look unusual to the tracker: at its default of 0.5 it keeps dropping the hand.
+// Below about 0.2 it holds on to wrong ones.
+const CONFIDENCE = { minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3 };
+
 export async function startCamera(
   onFrame: (time: number, f: HandFrame | null) => void,
   overlay: HTMLCanvasElement | null,
@@ -24,11 +28,11 @@ export async function startCamera(
   let lm: HandLandmarker;
   try {
     lm = await HandLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: MODEL, delegate: "GPU" }, runningMode: "VIDEO", numHands: 1,
+      baseOptions: { modelAssetPath: MODEL, delegate: "GPU" }, runningMode: "VIDEO", numHands: 1, ...CONFIDENCE,
     });
   } catch {
     lm = await HandLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: MODEL, delegate: "CPU" }, runningMode: "VIDEO", numHands: 1,
+      baseOptions: { modelAssetPath: MODEL, delegate: "CPU" }, runningMode: "VIDEO", numHands: 1, ...CONFIDENCE,
     });
   }
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
@@ -64,9 +68,9 @@ export async function startCamera(
 }
 
 function toFrame(r: HandLandmarkerResult, time: number, aspect: number): HandFrame | null {
-  const world = r.worldLandmarks?.[0], image = r.landmarks?.[0], side = r.handedness?.[0]?.[0];
-  if (!world || !image) return null;
-  return { time, world, image, aspect, label: side?.categoryName as Handedness | undefined, score: side?.score };
+  const image = r.landmarks?.[0], side = r.handedness?.[0]?.[0];
+  if (!image) return null;
+  return { time, image, aspect, label: side?.categoryName as Handedness | undefined, score: side?.score };
 }
 
 function draw(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, video: HTMLVideoElement, r: HandLandmarkerResult) {

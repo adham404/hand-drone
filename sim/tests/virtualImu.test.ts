@@ -2,49 +2,59 @@
 // Synthetic hands in camera coordinates -> the orientation and mapping result the spec asks for.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_IMU_OPTIONS, VirtualImu, handQuat, metresPerImageHeight, type HandFrame, type Handedness, type Landmark } from "../lib/input/virtualImu.ts";
-import { handUpDot, initialState, qConj, qMul, qToEuler, step, type Quat } from "../lib/control/mapping.ts";
+import { readFileSync } from "node:fs";
+import { DEFAULT_IMU_OPTIONS, VirtualImu, type HandFrame, type Handedness, type Landmark } from "../lib/input/virtualImu.ts";
+import { FOCAL, palmPose } from "../lib/input/palmPose.ts";
+import { handUpDot, initialState, qConj, qFromEuler, qMul, qToEuler, step, type Quat } from "../lib/control/mapping.ts";
 
-const D = 180 / Math.PI;
+const D = 180 / Math.PI, ASPECT = 4 / 3;
 
-/** A hand in the camera frame: the user faces the camera with fingers pointing at it, palm down. Rotate it by
- * pitchDeg (fingers down) about the hand's own left axis. */
-function hand(side: "Right" | "Left", pitchDeg = 0, palmUp = false): Landmark[] {
-  const lm: Landmark[] = Array.from({ length: 21 }, () => ({ x: 0, y: 0, z: 0 }));
-  const c = Math.cos(pitchDeg / D), s = Math.sin(pitchDeg / D);
-  // world-frame points (x forward, y left, z up) -> camera (x = wy, y = -wz, z = -wx)
-  const put = (i: number, fwd: number, left: number) => {
-    const flip = palmUp ? -1 : 1; // palm up: turned 180 degrees about the fingers' axis
-    const wx = fwd * c, wy = left * flip, wz = -fwd * s * flip;
-    lm[i] = { x: wy, y: -wz, z: -wx };
+interface Pose { pitch?: number; roll?: number; yaw?: number; lift?: number; dist?: number; low?: number; size?: number }
+
+/** What a 45-degree webcam sees of a hand pointing at it, palm down, then turned (degrees). Its proportions differ a
+ * little from the solver's own palm, as a real hand's do. */
+function picture(side: Handedness, { pitch = 0, roll = 0, yaw = 0, lift = 0, dist = 0.55, low = 0.08, size = 1 }: Pose = {}): Landmark[] {
+  const palm: Record<number, [number, number, number]> = {
+    0: [0, 0, 0], 1: [0.028, 0.024, -0.01], 5: [0.092, 0.025, -0.002], 9: [0.092, 0.002, 0], 13: [0.086, -0.018, -0.002], 17: [0.074, -0.036, -0.008],
   };
-  const thumbSide = side === "Right" ? 1 : -1; // right hand palm down: index finger on the left
-  put(0, 0, 0);
-  put(9, 0.09, 0);
-  put(5, 0.085, 0.022 * thumbSide);
-  put(13, 0.08, -0.022 * thumbSide);
-  put(17, 0.075, -0.03 * thumbSide);
-  return lm;
+  const q = qFromEuler(yaw / D, pitch / D, roll / D), thumb = side === "Right" ? 1 : -1;
+  return Array.from({ length: 21 }, (_, i) => {
+    const [x, y, z] = (palm[i] ?? palm[9]).map((v) => v * size);
+    const [, wx, wy, wz] = qMul(qMul(q, [0, x, y * thumb, z]), qConj(q));
+    const depth = dist - wx;
+    return { x: 0.5 + (FOCAL * wy) / depth / ASPECT, y: 0.5 - (FOCAL * (wz - low + lift)) / depth, z: 0 };
+  });
 }
+const euler = (q: Quat) => { const e = qToEuler(q); return { pitch: e.pitch * D, roll: e.roll * D, yaw: e.yaw * D }; };
+const near = (got: number, want: number, tol: number, what: string) => assert.ok(Math.abs(got - want) <= tol, `${what}: ${got.toFixed(1)}, expected ${want} +- ${tol}`);
 
-test("right hand palm down, fingers forward -> identity", () => {
-  const q = handQuat(hand("Right"), "Right");
-  assert.ok(Math.abs(Math.abs(q[0]) - 1) < 1e-9, `q = ${q}`);
+test("each turn of the palm is read from the picture alone, on either hand", () => {
+  for (const side of ["Right", "Left"] as const)
+    for (const pose of [{}, { pitch: 25 }, { pitch: -25 }, { roll: 25 }, { roll: -25 }, { yaw: 30 }, { yaw: -30 }] as Pose[]) {
+      const level = palmPose(picture(side), ASPECT, side, null);
+      let p = level;
+      for (let k = 1; k <= 6; k++) p = palmPose(picture(side, Object.fromEntries(Object.entries(pose).map(([a, v]) => [a, (v * k) / 6]))), ASPECT, side, p);
+      const e = euler(qMul(qConj(level.q), p.q));
+      for (const a of ["pitch", "roll", "yaw"] as const) near(e[a], pose[a] ?? 0, 4, `${side} ${JSON.stringify(pose)} ${a}`);
+    }
 });
 
-test("left hand palm down -> identity too", () => {
-  const q = handQuat(hand("Left"), "Left");
-  assert.ok(Math.abs(Math.abs(q[0]) - 1) < 1e-9, `q = ${q}`);
-});
+// Real MediaPipe output for a rendered 3D hand at known angles. Its own depth had a forward tilt reading as backward.
+interface Tracked { pose: Pose; label: Handedness; image: [number, number][] }
+const tracked: Tracked[] = JSON.parse(readFileSync(new URL("./tracked-hand.json", import.meta.url), "utf8"));
 
-test("fingers tilted down 20 degrees -> pitch +20 (forward)", () => {
-  const e = qToEuler(handQuat(hand("Right", 20), "Right"));
-  assert.ok(Math.abs(e.pitch * D - 20) < 1e-6, `pitch ${e.pitch * D}`);
+test("real tracker output: every tilt and twist reads in its own direction, and mostly on its own axis", () => {
+  const points = (t: Tracked) => t.image.map(([x, y]) => ({ x, y }));
+  const level = palmPose(points(tracked[0]), ASPECT, "Right", null);
+  for (const t of tracked.slice(1)) {
+    const e = euler(qMul(qConj(level.q), palmPose(points(t), ASPECT, "Right", level).q));
+    for (const a of ["pitch", "roll", "yaw"] as const) near(e[a], t.pose[a] ?? 0, t.pose[a] ? 10 : 16, `${JSON.stringify(t.pose)} ${a}`);
+  }
 });
 
 test("palm up -> the mapping's palm-up test passes", () => {
-  const q = handQuat(hand("Right", 0, true), "Right");
-  assert.ok(handUpDot(q) < -0.9, `up ${handUpDot(q)}`);
+  const { q } = palmPose(picture("Right", { roll: 180 }), ASPECT, "Right", null);
+  assert.ok(handUpDot(q) < -0.8, `up ${handUpDot(q)}`);
 });
 
 test("camera hand drives the mapping: engage, then tilt forward flies forward", () => {
@@ -59,9 +69,10 @@ test("camera hand drives the mapping: engage, then tilt forward flies forward", 
     return out!;
   };
   let tick = 0;
-  run(handQuat(hand("Right", 0, true), "Right"), 1.1, true); // hold the button: take off
-  run(handQuat(hand("Right"), "Right"), 0.5); // palm down: engage
-  const out = run(handQuat(hand("Right", 25), "Right"), 0.2);
+  const see = (p?: Pose) => palmPose(picture("Right", p), ASPECT, "Right", null).q;
+  run(see({ roll: 180 }), 1.1, true); // hold the button: take off
+  run(see(), 0.5); // palm down: engage
+  const out = run(see({ pitch: 25 }), 0.2);
   assert.equal(out.mode, "ENGAGED");
   assert.ok(out.pitch > 0.3, `pitch ${out.pitch}`);
 });
@@ -77,16 +88,12 @@ const uniform = () => { // mulberry32
 };
 const gauss = () => Math.sqrt(-2 * Math.log(uniform() + 1e-12)) * Math.cos(2 * Math.PI * uniform());
 
-/** One 30 fps camera result for a hand at `dist` metres from a 45-degree-tall webcam view, wrist raised by `lift`. */
-function frame(time: number, o: { pitch?: number; lift?: number; dist?: number; noise?: number; side?: Handedness; label?: Handedness } = {}): HandFrame {
-  const { pitch = 0, lift = 0, dist = 0.55, noise = 0, side = "Right" } = o;
-  const view = 2 * dist * Math.tan(22.5 / D), aspect = 4 / 3;
-  const world = hand(side, pitch), used = [0, 5, 9, 13, 17];
-  const all = world.map((p, i) => (used.includes(i) ? p : world[used[i % 5]])); // no idle zeros: they would count as a size
+/** One 30 fps camera result; noise 1 is about 2 px of 480 on every point. */
+function frame(time: number, o: Pose & { noise?: number; side?: Handedness; label?: Handedness } = {}): HandFrame {
+  const { noise = 0, side = "Right" } = o, px = (noise * 2) / 480;
   return {
-    time, aspect, label: o.label ?? side, score: 0.95,
-    world: all.map((p) => ({ x: p.x + noise * 0.003 * gauss(), y: p.y + noise * 0.003 * gauss(), z: p.z + noise * 0.008 * gauss() })),
-    image: all.map((p) => ({ x: 0.5 + p.x / view / aspect, y: 0.5 + (p.y - lift) / view, z: 0 })),
+    time, aspect: ASPECT, label: o.label ?? side, score: 0.95,
+    image: picture(side, o).map((p) => ({ x: p.x + (px * gauss()) / ASPECT, y: p.y + px * gauss(), z: 0 })),
   };
 }
 const feed = (imu: VirtualImu, from: number, secs: number, o: (t: number) => Parameters<typeof frame>[1]) => {
@@ -105,13 +112,11 @@ test("tilting the hand does not change its height", () => {
 
 test("a 10 cm lift reads 10 cm near and far from the camera", () => {
   for (const dist of [0.35, 0.55, 0.8]) {
-    const f = frame(0, { dist });
-    assert.ok(Math.abs(metresPerImageHeight(f.world, f.image, f.aspect)! / (2 * dist * Math.tan(22.5 / D)) - 1) < 1e-6);
     const imu = newImu();
     feed(imu, 0, 1, () => ({ dist }));
     const h = imu.h;
     feed(imu, 1, 1.5, (t) => ({ dist, lift: 0.1 * Math.min(1, t / 0.5) }));
-    assert.ok(Math.abs(imu.h - h - 0.1) < 0.005, `${dist} m away: ${imu.h - h}`);
+    assert.ok(Math.abs(imu.h - h - 0.1) < 0.012, `${dist} m away: ${imu.h - h}`);
   }
 });
 
@@ -160,10 +165,43 @@ test("a lost hand pauses, and coming back elsewhere does not jump the height", (
   feed(imu, 0, 1, () => ({ lift: 0.1 }));
   const h = imu.h;
   assert.equal(imu.read(1.1).present, true);
-  assert.equal(imu.read(1.5).present, false);
-  assert.ok(handUpDot(imu.read(1.5).q) < -0.9);
+  assert.equal(imu.read(1.6).present, false);
+  assert.ok(handUpDot(imu.read(1.6).q) < -0.9);
   imu.update(2, frame(2, { lift: -0.1 }));
   assert.ok(Math.abs(imu.h - h) < 1e-9);
-  const rel = qMul(qConj(handQuat(frame(2).world, "Right")), imu.q);
-  assert.ok(Math.abs(pitchOf(rel)) < 1e-6, "orientation restarts from what is seen now");
+  near(pitchOf(imu.q), 0, 4, "orientation restarts from what is seen now");
+});
+
+test("a frame with nonsense points is skipped, not flown", () => {
+  const imu = newImu();
+  feed(imu, 0, 1, () => ({}));
+  const before = pitchOf(imu.q), bad = frame(1.03);
+  bad.image = bad.image.map((_, i) => ({ x: (i * 0.37) % 1, y: (i * 0.61) % 1, z: 0 }));
+  imu.update(1.03, bad);
+  near(pitchOf(imu.q), before, 1e-9, "pitch after the bad frame");
+  feed(imu, 1.03, 0.3, () => ({}));
+  near(pitchOf(imu.q), before, 1, "pitch once the hand is back");
+});
+
+test("says which way to move a hand the camera cannot read well", () => {
+  const imu = newImu();
+  imu.update(0, frame(0));
+  assert.equal(imu.leaving, null);
+  imu.update(0.03, frame(0.03, { low: 0.2 }));
+  assert.equal(imu.leaving, "bottom");
+  imu.update(0.06, frame(0.06, { low: 0.01 }));
+  assert.equal(imu.leaving, "top");
+});
+
+test("a frame misread as palm up neither pauses the drone nor sticks", () => {
+  const imu = newImu();
+  feed(imu, 0, 1, () => ({}));
+  imu.update(1.03, frame(1.03, { roll: 180 }));
+  assert.ok(handUpDot(imu.q) > 0.95, "one frame is ignored");
+  // even a wrong pose already being followed is dropped once the picture says otherwise
+  const up = palmPose(picture("Right", { roll: 180 }), ASPECT, "Right", null);
+  assert.ok(handUpDot(palmPose(picture("Right"), ASPECT, "Right", up).q) > 0.95);
+  // a real turn to palm up still gets through quickly
+  feed(imu, 1.03, 0.4, (t) => ({ roll: Math.min(180, 900 * t) }));
+  assert.ok(handUpDot(imu.q) < -0.8, `up ${handUpDot(imu.q)}`);
 });
