@@ -19,6 +19,7 @@ static bool s_ok;
 static const uint8_t ENGAGE[] = {1, 0};
 static const uint8_t PAUSE[] = {10, 0};
 static const uint8_t LONG[] = {14, 0};
+static const uint8_t FAIL[] = {1, 0x80 | 12, 1, 0x80 | 12, 1, 0};
 static const uint8_t DISARM[] = {14, 0x80 | 12, 14, 0x80 | 12, 14, 0};
 
 static esp_err_t wr(uint8_t reg, uint8_t v) {
@@ -50,11 +51,12 @@ static void play(const uint8_t *seq) {
   wr(REG_GO, 1);
 }
 
-void haptics_events(uint8_t ev) {
+void haptics_events(uint16_t ev) {
   if (ev & HD_EV_DISARM) play(DISARM);
-  else if (ev & (HD_EV_TAKEOFF | HD_EV_LAND)) play(LONG);
-  else if (ev & HD_EV_PAUSE) play(PAUSE);
-  else if (ev & HD_EV_ENGAGE) play(ENGAGE);
+  else if (ev & (HD_EV_TAKEOFF | HD_EV_LAND | HD_EV_SETUP_DONE)) play(LONG);
+  else if (ev & (HD_EV_PAUSE | HD_EV_SETUP)) play(PAUSE);
+  else if (ev & (HD_EV_ENGAGE | HD_EV_SETUP_READY)) play(ENGAGE);
+  else if (ev & HD_EV_SETUP_FAIL) play(FAIL);
 }
 
 void haptics_warn(void) { play(LONG); }

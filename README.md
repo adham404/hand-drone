@@ -14,7 +14,8 @@ firmware specs, and a browser simulator that uses the same models and the same c
 | Twist your hand | Turns |
 | Raise / lower your hand | Climbs / descends |
 | Turn your palm up | Pauses and hovers; re-centre and carry on |
-| Double-press the button | Emergency stop |
+| Double-press the button | Emergency stop (in the air) |
+| Double-press while landed, then tilt your hand ahead and hold | Teaches the band which way is forward for you (once) |
 
 The real controller is an IMU band on the back of the hand. The simulator reads the same gestures from your webcam
 (or keyboard, or the band itself over USB) and runs the same control code.

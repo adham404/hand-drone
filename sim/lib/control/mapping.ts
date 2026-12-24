@@ -21,6 +21,13 @@ export interface Params {
   buttonHoldS: number;
   doublePressS: number;
   landedAlt: number;
+  forwardSetup: number;
+  stillDeg: number;
+  stillS: number;
+  setupLeanDeg: number;
+  setupTwistDeg: number;
+  setupMaxDeg: number;
+  setupTimeoutS: number;
 }
 
 export const DEFAULT_PARAMS: Readonly<Params> = Object.freeze({
@@ -40,10 +47,18 @@ export const DEFAULT_PARAMS: Readonly<Params> = Object.freeze({
   buttonHoldS: 1.0,
   doublePressS: 0.4,
   landedAlt: 0.05,
+  forwardSetup: 1,
+  stillDeg: 3,
+  stillS: 0.4,
+  setupLeanDeg: 20,
+  setupTwistDeg: 25,
+  setupMaxDeg: 60,
+  setupTimeoutS: 10,
 });
 
 export type Mode = "LANDED" | "PAUSED" | "ENGAGED" | "LANDING";
-export type MappingEvent = "takeoff" | "engage" | "pause" | "land" | "disarm";
+export type MappingEvent = "takeoff" | "engage" | "pause" | "land" | "disarm"
+  | "setup" | "setupReady" | "setupDone" | "setupFail";
 
 export interface MappingState {
   mode: Mode;
@@ -56,6 +71,13 @@ export interface MappingState {
   btnDownAt: number;
   btnHoldFired: boolean;
   lastShortReleaseAt: number | null;
+  /** rad, anticlockwise seen from above, from where the fingers point */
+  forward: number;
+  setup: null | "rest" | "tilt";
+  setupAt: number;
+  stillQ: Quat | null;
+  stillSince: number;
+  restQ: Quat | null;
 }
 
 export interface MappingInput {
@@ -76,7 +98,7 @@ export interface MappingOutput {
   events: MappingEvent[];
 }
 
-export function initialState(): MappingState {
+export function initialState(forward = 0): MappingState {
   return {
     mode: "LANDED",
     targetAlt: 0,
@@ -88,6 +110,12 @@ export function initialState(): MappingState {
     btnDownAt: 0,
     btnHoldFired: false,
     lastShortReleaseAt: null,
+    forward,
+    setup: null,
+    setupAt: 0,
+    stillQ: null,
+    stillSince: 0,
+    restQ: null,
   };
 }
 
@@ -132,6 +160,18 @@ export function handUpDot([, x, y]: Quat): number {
   return 1 - 2 * (x * x + y * y);
 }
 
+export function heading([w, x, y, z]: Quat): number {
+  return Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+}
+export function levelTurn(a: Quat, b: Quat, head: number): [number, number, number] {
+  const h: Quat = [Math.cos(head / 2), 0, 0, Math.sin(head / 2)];
+  let q = qMul(qMul(qConj(h), qMul(b, qConj(a))), h);
+  if (q[0] < 0) q = [-q[0], -q[1], -q[2], -q[3]];
+  const n = Math.hypot(q[1], q[2], q[3]);
+  const k = n < 1e-9 ? 2 : (2 * Math.atan2(n, q[0])) / n;
+  return [q[1] * k, q[2] * k, q[3] * k];
+}
+
 export function curve(angle: number, deadzoneDeg: number, maxDeg: number, expo: number): number {
   const a = Math.abs(angle) / DEG;
   const t = clamp((a - deadzoneDeg) / (maxDeg - deadzoneDeg), 0, 1);
@@ -164,6 +204,33 @@ function buttonEvent(s: MappingState, pressed: boolean, t: number, p: Params): "
   return ev;
 }
 
+function forwardSetup(s: MappingState, q: Quat, up: number, t: number, p: Params): MappingEvent | null {
+  if (t - s.setupAt > p.setupTimeoutS) {
+    s.setup = null;
+    return "setupFail";
+  }
+  const moved = s.stillQ === null ? Infinity : Math.hypot(...levelTurn(s.stillQ, q, 0));
+  if (moved > p.stillDeg * DEG) {
+    s.stillQ = q;
+    s.stillSince = t;
+    return null;
+  }
+  if (t - s.stillSince < p.stillS) return null;
+  if (s.setup === "rest") {
+    if (up <= p.palmDownCos) return null;
+    s.setup = "tilt";
+    s.restQ = q;
+    return "setupReady";
+  }
+  const r = levelTurn(s.restQ!, q, heading(s.restQ!));
+  if (Math.hypot(r[0], r[1]) < p.setupLeanDeg * DEG) return null;
+  s.setup = null;
+  const forward = Math.atan2(-r[0], r[1]);
+  if (Math.abs(r[2]) > p.setupTwistDeg * DEG || Math.abs(forward) > p.setupMaxDeg * DEG) return "setupFail";
+  s.forward = forward;
+  return "setupDone";
+}
+
 export function step(
   state: MappingState,
   input: MappingInput,
@@ -188,11 +255,20 @@ export function step(
     s.mode = "PAUSED";
     s.targetAlt = p.takeoffAlt;
     s.palmDownSince = null;
+    s.setup = null;
     events.push("takeoff");
   } else if (ev === "hold" && flying) {
     s.mode = "LANDING";
     s.q0 = null;
     events.push("land");
+  } else if (ev === "double" && p.forwardSetup) {
+    s.setup = "rest";
+    s.setupAt = input.t;
+    s.stillQ = null;
+    events.push("setup");
+  } else if (s.setup !== null) {
+    const e = forwardSetup(s, q, up, input.t, p);
+    if (e) events.push(e);
   }
 
   if (s.mode === "PAUSED" && !events.length) {
@@ -222,8 +298,9 @@ export function step(
 
   let roll = 0, pitch = 0, yaw = 0, climb = 0;
   if (s.mode === "ENGAGED" && s.q0) {
-    const rel = qMul(qConj(s.q0), q);
-    const e = qToEuler(rel);
+    const head = heading(s.q0) + s.forward;
+    const h: Quat = [Math.cos(head / 2), 0, 0, Math.sin(head / 2)];
+    const e = qToEuler(qMul(qMul(qConj(h), qMul(q, qConj(s.q0))), h));
     pitch = curve(e.pitch, p.tiltDeadzoneDeg, p.tiltMaxDeg, p.expo);
     roll = curve(e.roll, p.tiltDeadzoneDeg, p.tiltMaxDeg, p.expo);
     yaw = 0 - curve(e.yaw, p.twistDeadzoneDeg, p.twistMaxDeg, p.expo);

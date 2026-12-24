@@ -9,15 +9,18 @@ const hd_params_t HD_DEFAULT_PARAMS = {
     .height_gain = 5, .alt_min = 0.3, .alt_max = 3.0, .takeoff_alt = 1.0, .climb_kp = 1.0,
     .palm_down_cos = 0.6, .palm_up_cos = -0.3, .engage_hold_s = 0.3, .button_hold_s = 1.0,
     .double_press_s = 0.4, .landed_alt = 0.05,
+    .forward_setup = true, .still_deg = 3, .still_s = 0.4, .setup_lean_deg = 20, .setup_twist_deg = 25,
+    .setup_max_deg = 60, .setup_timeout_s = 10,
 };
 
 #define DEG (M_PI / 180.0)
 
 static double clampd(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-void hd_init(hd_state_t *s) {
+void hd_init(hd_state_t *s, double forward) {
   memset(s, 0, sizeof(*s));
   s->mode = HD_LANDED;
+  s->forward = forward;
 }
 
 hd_quat_t hd_qnorm(hd_quat_t q) {
@@ -44,6 +47,23 @@ void hd_qto_euler(hd_quat_t q, double *yaw, double *pitch, double *roll) {
 }
 
 double hd_hand_up_dot(hd_quat_t q) { return 1 - 2 * (q.x * q.x + q.y * q.y); }
+
+double hd_heading(hd_quat_t q) { return atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)); }
+
+// the turn from a to b, seen in level axes with x pointing along `head`
+static hd_quat_t level_quat(hd_quat_t a, hd_quat_t b, double head) {
+  hd_quat_t h = {cos(head / 2), 0, 0, sin(head / 2)};
+  return hd_qmul(hd_qmul(hd_qconj(h), hd_qmul(b, hd_qconj(a))), h);
+}
+
+// ... as a rotation vector (rad)
+static void level_turn(hd_quat_t a, hd_quat_t b, double head, double r[3]) {
+  hd_quat_t q = level_quat(a, b, head);
+  if (q.w < 0) q = (hd_quat_t){-q.w, -q.x, -q.y, -q.z};
+  double n = sqrt(q.x * q.x + q.y * q.y + q.z * q.z);
+  double k = n < 1e-9 ? 2 : 2 * atan2(n, q.w) / n;
+  r[0] = q.x * k; r[1] = q.y * k; r[2] = q.z * k;
+}
 
 double hd_curve(double angle, double deadzone_deg, double max_deg, double expo) {
   double a = fabs(angle) / DEG;
@@ -81,8 +101,38 @@ static btn_ev_t button_event(hd_state_t *s, bool pressed, double t, const hd_par
   return ev;
 }
 
+// Learning which way is forward, landed only: hold the hand the way it will fly, then tilt it forward and hold it.
+static uint16_t forward_setup(hd_state_t *s, hd_quat_t q, double up, double t, const hd_params_t *p) {
+  double r[3];
+  if (t - s->setup_at > p->setup_timeout_s) {
+    s->setup = HD_SETUP_OFF;
+    return HD_EV_SETUP_FAIL;
+  }
+  if (s->still_set) level_turn(s->still_q, q, 0, r);
+  if (!s->still_set || sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]) > p->still_deg * DEG) {
+    s->still_set = true;
+    s->still_q = q;
+    s->still_since = t;
+    return 0;
+  }
+  if (t - s->still_since < p->still_s) return 0;
+  if (s->setup == HD_SETUP_REST) {
+    if (up <= p->palm_down_cos) return 0;
+    s->setup = HD_SETUP_TILT;
+    s->rest_q = q;
+    return HD_EV_SETUP_READY;
+  }
+  level_turn(s->rest_q, q, hd_heading(s->rest_q), r);
+  if (sqrt(r[0] * r[0] + r[1] * r[1]) < p->setup_lean_deg * DEG) return 0;
+  s->setup = HD_SETUP_OFF;
+  double forward = atan2(-r[0], r[1]); // a tilt about the level axis (x, y) leans toward (y, -x)
+  if (fabs(r[2]) > p->setup_twist_deg * DEG || fabs(forward) > p->setup_max_deg * DEG) return HD_EV_SETUP_FAIL;
+  s->forward = forward;
+  return HD_EV_SETUP_DONE;
+}
+
 hd_output_t hd_step(hd_state_t *s, const hd_input_t *in, const hd_params_t *p) {
-  uint8_t events = 0;
+  uint16_t events = 0;
   hd_quat_t q = hd_qnorm(in->q);
   double up = hd_hand_up_dot(q);
   btn_ev_t ev = button_event(s, in->button, in->t, p);
@@ -99,11 +149,19 @@ hd_output_t hd_step(hd_state_t *s, const hd_input_t *in, const hd_params_t *p) {
     s->mode = HD_PAUSED;
     s->target_alt = p->takeoff_alt;
     s->palm_down_since_set = false;
+    s->setup = HD_SETUP_OFF;
     events |= HD_EV_TAKEOFF;
   } else if (ev == BTN_HOLD && flying) {
     s->mode = HD_LANDING;
     s->has_q0 = false;
     events |= HD_EV_LAND;
+  } else if (ev == BTN_DOUBLE && p->forward_setup) {
+    s->setup = HD_SETUP_REST; // landed: the emergency stop above took every other mode
+    s->setup_at = in->t;
+    s->still_set = false;
+    events |= HD_EV_SETUP;
+  } else if (s->setup != HD_SETUP_OFF) {
+    events |= forward_setup(s, q, up, in->t, p);
   }
 
   if (s->mode == HD_PAUSED && !events) {
@@ -137,7 +195,8 @@ hd_output_t hd_step(hd_state_t *s, const hd_input_t *in, const hd_params_t *p) {
 
   hd_output_t o = {0};
   if (s->mode == HD_ENGAGED && s->has_q0) {
-    hd_quat_t rel = hd_qmul(hd_qconj(s->q0), q);
+    // rotation from neutral about level axes, x pointing forward: however the hand rests, a tilt stays a tilt
+    hd_quat_t rel = level_quat(s->q0, q, hd_heading(s->q0) + s->forward);
     double yaw, pitch, roll;
     hd_qto_euler(rel, &yaw, &pitch, &roll);
     o.pitch = hd_curve(pitch, p->tilt_deadzone_deg, p->tilt_max_deg, p->expo);

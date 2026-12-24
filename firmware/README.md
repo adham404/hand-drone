@@ -11,7 +11,7 @@
 ## Test and build
 
 ```bash
-make -C firmware test        # host tests: mapping fixtures, protocol, fusion, link logic (40 checks)
+make -C firmware test        # host tests: mapping fixtures, protocol, fusion, link logic (45 checks)
 docker run --rm -v "$PWD/firmware":/project -w /project/band espressif/idf:v5.4 idf.py build
 docker run --rm -v "$PWD/firmware":/project -w /project/link espressif/idf:v5.4 idf.py build
 ```
@@ -27,11 +27,14 @@ the RAW stream the simulator reads (choose "Band (USB)" in the simulator).
 
 1. **Pair** (once): power the link board (it accepts a band for 30 s, or press its BOOT button to reopen the
    window). Wake the band with its button and keep holding for 5 s. A long buzz confirms.
-2. **Fly:** spec/control-mapping.md. Hold the button 1 s to take off, palm down to take control, palm up to pause,
+2. **Set forward** (once per person): while landed, double-press the button (double buzz). Hold your hand the way you
+   will fly, palm down, until a short buzz; then tilt it straight ahead and hold it until the long buzz. Three short
+   buzzes: try again. The band remembers it.
+3. **Fly:** spec/control-mapping.md. Hold the button 1 s to take off, palm down to take control, palm up to pause,
    hold 1 s to land, double-press to stop the motors.
-3. **Lights.** Band: blinking = landed, steady = flying, fast = not paired. Link: fast = pairing window, short
+4. **Lights.** Band: blinking = landed, steady = flying, fast = not paired. Link: fast = pairing window, short
    blips = no flight controller, slow = no band, steady = band and FC linked.
-4. **Off:** the band sleeps after 5 minutes landed and still (not while on USB); press the button to wake it.
+5. **Off:** the band sleeps after 5 minutes landed and still (not while on USB); press the button to wake it.
 
 ## Safety behaviour
 

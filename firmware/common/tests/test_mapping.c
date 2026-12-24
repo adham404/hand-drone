@@ -11,7 +11,7 @@ int test_mapping(void) {
   for (int k = 0; k < FX_COUNT; k++) {
     const fx_scenario_t *sc = &fx_scenarios[k];
     hd_state_t s;
-    hd_init(&s);
+    hd_init(&s, 0);
     int bad = 0;
     for (int i = 0; i < sc->n && !bad; i++) {
       const fx_tick_t *f = &sc->ticks[i];

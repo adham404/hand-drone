@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const fx = JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/control-mapping.json", import.meta.url)), "utf8"));
 const out = process.argv[2];
 const MODES = { LANDED: 0, PAUSED: 1, ENGAGED: 2, LANDING: 3 };
-const EV = { takeoff: 1, engage: 2, pause: 4, land: 8, disarm: 16 };
+const EV = { takeoff: 1, engage: 2, pause: 4, land: 8, disarm: 16, setup: 32, setupReady: 64, setupDone: 128, setupFail: 256 };
 const n = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
 let s = `// generated from spec/fixtures/control-mapping.json by spec/tools/fixtures-to-c.mjs: do not edit\n#pragma once\n`;
 s += `typedef struct { double t, qw, qx, qy, qz, h; int button; double alt; int mode; double roll, pitch, yaw, climb, target; int events; } fx_tick_t;\n`;

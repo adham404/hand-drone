@@ -22,6 +22,7 @@
 #include "hd/mapping.h"
 #include "hd/protocol.h"
 #include "hd_radio.h"
+#include "nvs.h"
 #include "power.h"
 #include "sensors.h"
 
@@ -128,7 +129,30 @@ static void pairing(void) {
   }
 }
 
-static uint8_t event_code(uint8_t ev) {
+// Which way is forward for this user (hd_state_t.forward), learned by a double press while landed.
+static double load_forward(void) {
+  nvs_handle_t h;
+  int32_t mrad = 0;
+  if (nvs_open("hd_band", NVS_READONLY, &h) == ESP_OK) {
+    if (nvs_get_i32(h, "forward_mrad", &mrad) != ESP_OK) mrad = 0;
+    nvs_close(h);
+  }
+  double f = mrad / 1000.0;
+  return fabs(f) <= HD_DEFAULT_PARAMS.setup_max_deg * M_PI / 180.0 ? f : 0;
+}
+
+static void save_forward(double f) {
+  nvs_handle_t h;
+  esp_err_t e = nvs_open("hd_band", NVS_READWRITE, &h);
+  if (e == ESP_OK) {
+    e = nvs_set_i32(h, "forward_mrad", (int32_t)lround(f * 1000));
+    if (e == ESP_OK) e = nvs_commit(h);
+    nvs_close(h);
+  }
+  if (e != ESP_OK) ESP_LOGW(TAG, "forward direction not saved: %s", esp_err_to_name(e));
+}
+
+static uint8_t event_code(uint16_t ev) {
   if (ev & HD_EV_DISARM) return HD_EVENT_DISARM;
   if (ev & HD_EV_TAKEOFF) return HD_EVENT_TAKEOFF;
   if (ev & HD_EV_LAND) return HD_EVENT_LAND;
@@ -139,7 +163,8 @@ static uint8_t event_code(uint8_t ev) {
 
 static void control_task(void *arg) {
   hd_state_t st;
-  hd_init(&st);
+  hd_init(&st, load_forward());
+  ESP_LOGI(TAG, "forward is %.0f deg from the fingers", st.forward * 180 / M_PI);
   hd_cmd_t cmd = {0};
   hd_raw_t raw = {0};
   uint8_t buf[HD_RAW_LEN];
@@ -171,10 +196,17 @@ static void control_task(void *arg) {
     hd_input_t in = {.t = t, .q = hd_sensor_to_hand(q), .h = h, .button = pressed, .drone_alt = drone_alt};
     hd_output_t o = hd_step(&st, &in, &HD_DEFAULT_PARAMS);
     if (o.events) {
-      cmd.event_id++;
-      cmd.event = event_code(o.events);
+      uint8_t code = event_code(o.events);
+      if (code != HD_EVENT_NONE) { // the setup's events stay on the band
+        cmd.event_id++;
+        cmd.event = code;
+      }
       haptics_events(o.events);
-      ESP_LOGI(TAG, "event %u (id %u), mode %d", cmd.event, cmd.event_id, o.mode);
+      ESP_LOGI(TAG, "event 0x%03x (id %u), mode %d", o.events, cmd.event_id, o.mode);
+      if (o.events & HD_EV_SETUP_DONE) {
+        save_forward(st.forward); // landed, so the short stall of a flash write is harmless
+        ESP_LOGI(TAG, "forward is now %.0f deg from the fingers", st.forward * 180 / M_PI);
+      }
     }
     cmd.seq++;
     cmd.mode = (uint8_t)o.mode;

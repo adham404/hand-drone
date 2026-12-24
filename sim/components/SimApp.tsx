@@ -17,7 +17,10 @@ const BandView = dynamic(() => import("./BandView"), { ssr: false });
 // The band's haptic patterns (spec/control-mapping.md rule 7), played as beeps and, on phones, vibration.
 const CUES: Record<MappingEvent, number[]> = {
   engage: [60], pause: [60, 80, 60], takeoff: [300], land: [300], disarm: [300, 120, 300, 120, 300],
+  setup: [60, 80, 60], setupReady: [60], setupDone: [300], setupFail: [60, 120, 60, 120, 60],
 };
+
+const FORWARD_KEY = "hand-drone-band-forward";
 
 function cue(ctx: AudioContext | null, e: MappingEvent) {
   const pattern = CUES[e];
@@ -40,7 +43,7 @@ function cue(ctx: AudioContext | null, e: MappingEvent) {
 
 interface Snap {
   mode: string; alt: number; target: number; speed: number; volts: number; armed: boolean;
-  roll: number; pitch: number; yaw: number; climb: number; present: boolean; leaving: string | null; log: { t: number; text: string }[];
+  roll: number; pitch: number; yaw: number; climb: number; present: boolean; leaving: string | null; setup: "rest" | "tilt" | null; log: { t: number; text: string }[];
 }
 
 const LEAVING: Record<string, string> = {
@@ -48,11 +51,16 @@ const LEAVING: Record<string, string> = {
   side: "Move your hand to the middle: tilt is read best there",
 };
 
+const SETUP = {
+  rest: "Setting forward: hold your hand the way you will fly, palm down, and keep still",
+  tilt: "Now tilt your hand straight ahead and hold it there",
+};
+
 const HINT: Record<string, Record<Source, string>> = {
   LANDED: {
     keyboard: "Hold Space for 1 s to take off (Space is the band's button)",
     camera: "Hold Space or the button below for 1 s to take off",
-    band: "Hold the band's button for 1 s to take off",
+    band: "Hold the band's button for 1 s to take off, or double-press it to set which way is forward",
   },
   PAUSED: {
     keyboard: "Hovering. Press P to turn your palm down and take control",
@@ -117,12 +125,16 @@ export default function SimApp() {
   useEffect(() => {
     loadTable("drone-assembly").then(setDrone).catch(() => setFailed(true));
     loadTable("band-assembly").then(setBand).catch(() => {});
-    e.onEvent = (ev) => cue(audio.current, ev);
+    try { e.bandForward = Number(localStorage.getItem(FORWARD_KEY)) || 0; } catch { /* storage blocked: set up again */ }
+    e.onEvent = (ev) => {
+      cue(audio.current, ev);
+      if (ev === "setupDone") try { localStorage.setItem(FORWARD_KEY, String(e.map.forward)); } catch { /* as above */ }
+    };
     const id = setInterval(() => {
       const d = e.drone, o = e.out;
       setSnap({
         mode: o.mode, alt: d.pos[2], target: o.targetAlt, speed: Math.hypot(d.vel[0], d.vel[1]), volts: d.volts,
-        armed: d.armed, roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present, leaving: e.imu.leaving,
+        armed: d.armed, roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present, leaving: e.imu.leaving, setup: e.map.setup,
         log: e.log.map((l) => ({ t: l.t, text: l.text })),
       });
     }, 100);
@@ -213,7 +225,7 @@ export default function SimApp() {
         </div>
         {status && <p className="status">{status}</p>}
         <div className={`mode m-${mode}`}>{mode}</div>
-        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : source === "camera" && snap?.present && snap.leaving ? LEAVING[snap.leaving] : HINT[mode][source]}</p>
+        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : source === "camera" && snap?.present && snap.leaving ? LEAVING[snap.leaving] : snap?.setup ? SETUP[snap.setup] : HINT[mode][source]}</p>
         <dl>
           <dt>Altitude</dt><dd>{snap ? `${snap.alt.toFixed(2)} m` : "–"}<small> → {snap?.target.toFixed(2) ?? "–"}</small></dd>
           <dt>Speed</dt><dd>{snap ? `${snap.speed.toFixed(2)} m/s` : "–"}</dd>

@@ -21,6 +21,13 @@ export const DEFAULT_PARAMS = Object.freeze({
   buttonHoldS: 1.0,       // button hold for take-off / land
   doublePressS: 0.4,      // max press length and gap for a double press (emergency stop)
   landedAlt: 0.05,        // m, LANDING -> LANDED below this
+  forwardSetup: 1,        // 1: a double press while landed learns which way is forward
+  stillDeg: 3,            // setup: a hand that stays within this is held still...
+  stillS: 0.4,            // ...once it has done so this long
+  setupLeanDeg: 20,       // setup: the forward tilt must be at least this
+  setupTwistDeg: 25,      // setup: and twist less than this
+  setupMaxDeg: 60,        // setup: forward further than this from the fingers is a mistake
+  setupTimeoutS: 10,      // setup: give up after this long, keeping the old direction
 });
 
 export const State = Object.freeze({
@@ -30,7 +37,7 @@ export const State = Object.freeze({
   LANDING: 'LANDING',
 });
 
-export function initialState() {
+export function initialState(forward = 0) {
   return {
     mode: State.LANDED,
     targetAlt: 0,
@@ -43,6 +50,13 @@ export function initialState() {
     btnDownAt: 0,
     btnHoldFired: false,
     lastShortReleaseAt: null,
+    // which way is forward: radians anticlockwise (seen from above) from where the fingers point. The band stores it.
+    forward,
+    setup: null,        // null, 'rest' (waiting for the resting pose) or 'tilt' (waiting for the forward tilt)
+    setupAt: 0,
+    stillQ: null,       // the pose the hand has stayed near since stillSince
+    stillSince: 0,
+    restQ: null,
   };
 }
 
@@ -88,6 +102,20 @@ export function handUpDot([w, x, y, z]) {
   return 1 - 2 * (x * x + y * y);
 }
 
+/** Which way the fingers point, seen from above (rad, anticlockwise). */
+export function heading([w, x, y, z]) {
+  return Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+}
+/** The turn from a to b about level axes, x pointing along `head`: a rotation vector (rad). */
+export function levelTurn(a, b, head) {
+  const h = [Math.cos(head / 2), 0, 0, Math.sin(head / 2)];
+  let q = qMul(qMul(qConj(h), qMul(b, qConj(a))), h);
+  if (q[0] < 0) q = q.map((v) => -v);
+  const n = Math.hypot(q[1], q[2], q[3]);
+  const k = n < 1e-9 ? 2 : (2 * Math.atan2(n, q[0])) / n;
+  return [q[1] * k, q[2] * k, q[3] * k];
+}
+
 /** Deadzone + expo response curve: angle (rad) -> -1..1. */
 export function curve(angle, deadzoneDeg, maxDeg, expo) {
   const a = Math.abs(angle) / DEG;
@@ -124,6 +152,36 @@ function buttonEvent(s, pressed, t, p) {
   return ev;
 }
 
+// ---------- learning which way is forward ----------
+// Landed only. Hold the hand the way it will fly, then tilt it forward and hold it there. Returns an event or null.
+function forwardSetup(s, q, up, t, p) {
+  if (t - s.setupAt > p.setupTimeoutS) {
+    s.setup = null;
+    return 'setupFail';
+  }
+  const moved = s.stillQ === null ? Infinity : Math.hypot(...levelTurn(s.stillQ, q, 0));
+  if (moved > p.stillDeg * DEG) {
+    s.stillQ = q;
+    s.stillSince = t;
+    return null;
+  }
+  if (t - s.stillSince < p.stillS) return null;
+  if (s.setup === 'rest') {
+    if (up <= p.palmDownCos) return null;
+    s.setup = 'tilt';
+    s.restQ = q;
+    return 'setupReady';
+  }
+  const r = levelTurn(s.restQ, q, heading(s.restQ));
+  if (Math.hypot(r[0], r[1]) < p.setupLeanDeg * DEG) return null;
+  s.setup = null;
+  // a tilt about the level axis (x, y) leans toward (y, -x)
+  const forward = Math.atan2(-r[0], r[1]);
+  if (Math.abs(r[2]) > p.setupTwistDeg * DEG || Math.abs(forward) > p.setupMaxDeg * DEG) return 'setupFail';
+  s.forward = forward;
+  return 'setupDone';
+}
+
 /**
  * One control tick.
  * @param state  from initialState() or a previous step (not mutated)
@@ -154,11 +212,20 @@ export function step(state, input, params = DEFAULT_PARAMS) {
     s.mode = State.PAUSED;
     s.targetAlt = p.takeoffAlt;
     s.palmDownSince = null;
+    s.setup = null;
     events.push('takeoff');
   } else if (ev === 'hold' && flying) {
     s.mode = State.LANDING;
     s.q0 = null;
     events.push('land');
+  } else if (ev === 'double' && p.forwardSetup) {
+    s.setup = 'rest'; // landed: the emergency stop above took every other mode
+    s.setupAt = input.t;
+    s.stillQ = null;
+    events.push('setup');
+  } else if (s.setup !== null) {
+    const e = forwardSetup(s, q, up, input.t, p);
+    if (e) events.push(e);
   }
 
   // Engage / pause.
@@ -190,8 +257,10 @@ export function step(state, input, params = DEFAULT_PARAMS) {
   // Outputs.
   let roll = 0, pitch = 0, yaw = 0, climb = 0;
   if (s.mode === State.ENGAGED) {
-    const rel = qMul(qConj(s.q0), q); // rotation from neutral, in the neutral hand frame
-    const e = qToEuler(rel);
+    // rotation from neutral about level axes, x pointing forward: however the hand rests, a tilt stays a tilt
+    const head = heading(s.q0) + s.forward;
+    const h = [Math.cos(head / 2), 0, 0, Math.sin(head / 2)];
+    const e = qToEuler(qMul(qMul(qConj(h), qMul(q, qConj(s.q0))), h));
     pitch = curve(e.pitch, p.tiltDeadzoneDeg, p.tiltMaxDeg, p.expo);   // fingers down -> forward
     roll = curve(e.roll, p.tiltDeadzoneDeg, p.tiltMaxDeg, p.expo);     // tilt right -> strafe right
     yaw = 0 - curve(e.yaw, p.twistDeadzoneDeg, p.twistMaxDeg, p.expo);    // twist clockwise -> turn clockwise

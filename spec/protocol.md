@@ -31,7 +31,8 @@ CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) over all preceding bytes.
 | `crc` | u16 | |
 
 The mapping only produces one event per tick (take-off, land and disarm come from the button, engage and pause
-from the hand), so a single `event` field is enough.
+from the hand), so a single `event` field is enough. The forward setup's events are for the band's own buzzer and are
+not sent.
 
 ## 2. Link → band: `TELEM` (type 2), 10 Hz, 20 bytes
 

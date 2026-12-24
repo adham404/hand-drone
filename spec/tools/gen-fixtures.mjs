@@ -4,16 +4,21 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { step, initialState, qFromEuler, qMul, DEFAULT_PARAMS } from '../reference/control_mapping.mjs';
+import { step, initialState, qFromEuler, qMul, qConj, DEFAULT_PARAMS } from '../reference/control_mapping.mjs';
 
 const DT = 0.01; // 100 Hz, the band's command rate
 const D = Math.PI / 180;
 
-// A non-trivial resting pose (hand angled 30° to the left, wrist tilted a bit) so that
-// "neutral = pose at engage" is actually exercised.
-const BASE = qFromEuler(30 * D, 5 * D, -8 * D);
-const rel = (yaw = 0, pitch = 0, roll = 0) => qMul(BASE, qFromEuler(yaw * D, pitch * D, roll * D));
-const PALM_UP = qMul(BASE, qFromEuler(0, 0, 170 * D));
+// How a real right hand rests (measured): pointing inwards, fingers raised, leaning a little.
+const BASE = qFromEuler(30 * D, -25 * D, -8 * D);
+// Turns of the hand about level axes. `along` is where x points, degrees from the fingers: 0 = not set up.
+const turned = (along, yaw, pitch, roll) => {
+  const h = qFromEuler((30 + along) * D, 0, 0);
+  return qMul(qMul(qMul(h, qFromEuler(yaw * D, pitch * D, roll * D)), qConj(h)), BASE);
+};
+const rel = (yaw = 0, pitch = 0, roll = 0) => turned(0, yaw, pitch, roll);
+const straight = (yaw = 0, pitch = 0, roll = 0) => turned(-30, yaw, pitch, roll); // as seen by the user, not the fingers
+const PALM_UP = rel(0, 0, 170);
 
 function run(name, description, segments, checks) {
   let state = initialState();
@@ -39,11 +44,12 @@ function run(name, description, segments, checks) {
   }
   const last = ticks.at(-1).output;
   const allEvents = ticks.flatMap((k) => k.output.events);
-  checks({ ticks, last, allEvents });
+  checks({ ticks, last, allEvents, state });
   return { name, description, dt: DT, ticks };
 }
 
 const N = rel();
+const doublePress = (q) => [{ duration: 0.1, q, button: true }, { duration: 0.15, q }, { duration: 0.1, q, button: true }];
 const scenarios = [
   run('idle', 'Landed, no button: nothing happens whatever the hand does.',
     [{ duration: 0.5, q: N }, { duration: 0.5, q: rel(0, 30, 0) }],
@@ -172,6 +178,42 @@ const scenarios = [
       { duration: 0.2, q: PALM_UP },
     ],
     ({ last, allEvents }) => { assert.deepEqual(allEvents, ['takeoff']); assert.equal(last.mode, 'PAUSED'); }),
+  run('forward-setup', 'Landed double press, rest, tilt forward: forward is learned, and that same tilt then flies straight.',
+    [
+      ...doublePress(N), { duration: 0.6, q: N }, { duration: 0.8, q: straight(4, 32, 0) }, { duration: 0.3, q: N },
+      { duration: 1.1, q: PALM_UP, button: true },
+      { duration: 0.5, q: PALM_UP, droneAlt: 1.0 },
+      { duration: 0.5, q: N },
+      { duration: 0.3, q: straight(0, 30, 0) },
+    ],
+    ({ last, allEvents, state }) => {
+      assert.deepEqual(allEvents, ['setup', 'setupReady', 'setupDone', 'takeoff', 'engage']);
+      assert.ok(Math.abs(state.forward / D + 30) < 5, `forward ${state.forward / D}`);
+      assert.ok(last.pitch > 0.6, `pitch ${last.pitch}`); assert.equal(last.roll, 0); assert.equal(last.yaw, 0);
+    }),
+
+  run('no-setup-slides', 'Without the setup the same tilt also slides the drone sideways: why the setup exists.',
+    [
+      { duration: 1.1, q: PALM_UP, button: true },
+      { duration: 0.5, q: PALM_UP, droneAlt: 1.0 },
+      { duration: 0.5, q: N },
+      { duration: 0.3, q: straight(0, 30, 0) },
+    ],
+    ({ last }) => { assert.ok(last.pitch > 0.4); assert.ok(last.roll > 0.15, `roll ${last.roll}`); }),
+
+  run('setup-wrong-way', 'A backward tilt is refused and the old direction kept.',
+    [...doublePress(N), { duration: 0.6, q: N }, { duration: 0.8, q: straight(0, -30, 0) }],
+    ({ allEvents, state }) => { assert.deepEqual(allEvents, ['setup', 'setupReady', 'setupFail']); assert.equal(state.forward, 0); }),
+
+  run('setup-timeout', 'No tilt within 10 s: the setup gives up and nothing changes.',
+    [...doublePress(N), { duration: 10.2, q: N }],
+    ({ allEvents, state }) => { assert.deepEqual(allEvents, ['setup', 'setupReady', 'setupFail']); assert.equal(state.setup, null); }),
+
+  run('setup-takeoff-cancels', 'Holding the button during the setup takes off as usual.',
+    [...doublePress(N), { duration: 0.6, q: N }, { duration: 1.1, q: N, button: true }, { duration: 0.1, q: PALM_UP }],
+    ({ last, allEvents, state }) => {
+      assert.deepEqual(allEvents, ['setup', 'setupReady', 'takeoff']); assert.equal(state.setup, null); assert.equal(last.mode, 'PAUSED');
+    }),
 ];
 
 const out = {

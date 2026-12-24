@@ -16,6 +16,7 @@ later tests rely on earlier ones. **Props stay off until section C.**
 | A7 | Band battery life | full cell, unplugged, idle on the desk | ≥ 2 h before the low-battery buzz |
 | A8 | Link board power | 5 V on TP1, USB console | `not paired` or `paired with …`; current < 150 mA |
 | A9 | Pairing | power the link, then wake + hold the band's button 5 s | long buzz; link light from fast blink to slow blink |
+| A10 | Forward setup | landed: double press, hold the hand as you fly, tilt ahead and hold; then "Band (USB)": take off, tilt ahead | double, short, long buzz; only the pitch bar moves; still so after a power cycle (UART0 log prints the angle) |
 
 ## B. Drone on the bench (battery on, **props off**)
 
@@ -39,7 +40,7 @@ later tests rely on earlier ones. **Props stay off until section C.**
 |---|---|---|---|
 | C1 | Take-off and hover | band: hold 1 s; hands off (palm up) | climbs to ≈ 1 m and hovers; hover throttle 15–30 % (MOT_THST_HOVER learns) |
 | C2 | Position hold | hover 30 s untouched | drift < 0.3 m, height ± 0.1 m |
-| C3 | Engage and fly | palm down; small tilts each way, twist, raise 5 cm | the drone moves the way the hand does; no jumps when engaging |
+| C3 | Engage and fly | after the forward setup (A10), drone's nose pointing away from you: palm down; small tilts each way, twist, raise 5 cm | the drone moves the way the hand does; no jumps when engaging |
 | C4 | Pause | palm up while moving | stops within 1.5 m and holds |
 | C5 | Speed limit | full forward tilt for 2 s | ≤ 2.5 m/s (LOIT_SPEED) |
 | C6 | Land | hold 1 s | descends at ≈ 0.5 m/s, disarms on the ground |

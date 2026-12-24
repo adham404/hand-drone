@@ -14,6 +14,8 @@ export interface LogEntry { t: number; text: string; kind: MappingEvent | "info"
 const EVENT_TEXT: Record<MappingEvent, string> = {
   takeoff: "Take-off", engage: "Engaged: the drone follows your hand", pause: "Paused: hovering",
   land: "Landing", disarm: "Emergency stop: motors off",
+  setup: "Setting forward: hold your hand as you will fly", setupReady: "Now tilt it forward and hold",
+  setupDone: "Forward is set", setupFail: "Forward not set: double-press to try again",
 };
 
 export class Engine {
@@ -35,6 +37,8 @@ export class Engine {
   // inputs
   button = false; // Space or the on-screen button: the band's button
   kb = { keys: new Set<string>(), pitch: 0, roll: 0, yaw: 0, h: 0, palmUp: false };
+  /** which way is forward for the band's wearer, from the fingers (rad); learned by a double press while landed */
+  bandForward = 0;
   band: { sample: RawSample | null; at: number } = { sample: null, at: -Infinity };
 
   /** The hand signal the mapping sees this tick, from the selected source. */
@@ -55,7 +59,10 @@ export class Engine {
 
   /** The mapping's settings for the selected source. */
   activeParams(): Params {
-    return this.source === "camera" ? { ...this.params, tiltMaxDeg: this.cameraTiltMax } : this.params;
+    if (this.source === "band") return this.params;
+    // the camera sees which way the screen is and the keyboard's hand points straight: nothing to learn
+    const p = { ...this.params, forwardSetup: 0 };
+    return this.source === "camera" ? { ...p, tiltMaxDeg: this.cameraTiltMax } : p;
   }
 
   bandSample(s: RawSample): void {
@@ -82,8 +89,11 @@ export class Engine {
       this.acc -= DT;
       this.keyboardHand(DT);
       const inp = this.input();
+      if (this.source === "band") this.map.forward = this.bandForward;
+      else Object.assign(this.map, { forward: 0, setup: null });
       const r = step(this.map, { t: this.t, q: inp.q, h: inp.h, button: inp.button, droneAlt: this.drone.pos[2] }, this.activeParams());
       this.map = r.state;
+      if (this.source === "band") this.bandForward = this.map.forward;
       if (this.source !== "camera" || this.map.mode !== "ENGAGED") this.imu.neutral = null;
       else if (r.output.events.includes("engage")) {
         this.imu.neutral = this.map.q0;
