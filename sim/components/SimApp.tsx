@@ -1,7 +1,8 @@
 "use client";
 
+import { useProgress } from "@react-three/drei";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Engine, type Source } from "@/lib/engine";
 import type { MappingEvent } from "@/lib/control/mapping";
 import { startCamera, type CameraHandle } from "@/lib/input/camera";
@@ -61,6 +62,28 @@ const HINT: Record<string, Record<Source, string>> = {
   LANDING: { keyboard: "Landing…", camera: "Landing…", band: "Landing…" },
 };
 
+/** A model that fails to load throws inside its canvas: keep that from taking the whole page down. */
+class Contain extends Component<{ onError?: () => void; children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  componentDidCatch() { this.props.onError?.(); }
+  render() { return this.state.broken ? null : this.props.children; }
+}
+
+/** Shown until the drone's models are in: the simulator cannot fly before that. */
+function Loading({ failed: broken }: { failed: boolean }) {
+  const { loaded, total } = useProgress();
+  return (
+    <div className="loading" role="status">
+      <b>{broken ? "Could not load the drone" : "Loading the drone…"}</b>
+      {broken
+        ? <span>Check your connection and reload the page.</span>
+        : <><progress max={total || 1} value={total ? loaded : undefined} />
+            <span>{total ? `${loaded} of ${total} files` : "Starting"}</span></>}
+    </div>
+  );
+}
+
 export default function SimApp() {
   const engine = useRef<Engine | null>(null);
   if (!engine.current) engine.current = new Engine();
@@ -72,6 +95,10 @@ export default function SimApp() {
   const [view, setView] = useState<View>("pilot");
   const [explode, setExplode] = useState(0);
   const [status, setStatus] = useState("");
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const onFail = useCallback(() => { setFailed(true); setReady(false); }, []);
   const [showHelp, setShowHelp] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [, force] = useState(0);
@@ -81,7 +108,7 @@ export default function SimApp() {
   const audio = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    loadTable("drone-assembly").then(setDrone).catch((err) => setStatus(String(err)));
+    loadTable("drone-assembly").then(setDrone).catch(() => setFailed(true));
     loadTable("band-assembly").then(setBand).catch(() => {});
     e.onEvent = (ev) => cue(audio.current, ev);
     const id = setInterval(() => {
@@ -155,7 +182,8 @@ export default function SimApp() {
 
   return (
     <main className="sim">
-      <div className="scene"><Scene engine={e} table={drone} view={view} explode={explode} /></div>
+      <div className="scene"><Contain onError={onFail}><Scene engine={e} table={drone} view={view} explode={explode} onReady={onReady} /></Contain></div>
+      {!ready && <Loading failed={failed} />}
 
       <section className="panel hud">
         <h1>Hand-Drone <span>simulator</span></h1>
@@ -168,7 +196,7 @@ export default function SimApp() {
         </div>
         {status && <p className="status">{status}</p>}
         <div className={`mode m-${mode}`}>{mode}</div>
-        <p className="hint">{source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : HINT[mode][source]}</p>
+        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : HINT[mode][source]}</p>
         <dl>
           <dt>Altitude</dt><dd>{snap ? `${snap.alt.toFixed(2)} m` : "–"}<small> → {snap?.target.toFixed(2) ?? "–"}</small></dd>
           <dt>Speed</dt><dd>{snap ? `${snap.speed.toFixed(2)} m/s` : "–"}</dd>
@@ -206,9 +234,9 @@ export default function SimApp() {
       <aside className="panel inputs">
         {source === "camera" && <canvas ref={overlay} width={320} height={240} className="cam" />}
         {source !== "camera" && <canvas ref={overlay} width={1} height={1} hidden />}
-        <div className="band"><BandView engine={e} table={band} /><span>your band</span></div>
+        <div className="band">{/* the band loads after the drone, so take-off unlocks sooner */}<Contain><BandView engine={e} table={ready ? band : null} /></Contain><span>your band</span></div>
         {source !== "band" && (
-          <button className="bandbtn" onPointerDown={() => hold(true)} onPointerUp={() => hold(false)} onPointerLeave={() => hold(false)}>
+          <button className="bandbtn" disabled={!ready} onPointerDown={() => hold(true)} onPointerUp={() => hold(false)} onPointerLeave={() => hold(false)}>
             Band button <small>(or Space)</small>
           </button>
         )}

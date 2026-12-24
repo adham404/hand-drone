@@ -46,4 +46,10 @@ dt { color: var(--muted); } dd { margin: 0; text-align: right; } dd small { colo
   .tools { top: auto; bottom: 14px; left: 14px; right: auto; width: calc(50% - 21px); }
   .inputs { width: calc(50% - 21px); }
   .help { display: none; }
+  .sim .loading { top: 50%; }
 }
+.loading { position: absolute; z-index: 5; left: 50%; top: 32%; transform: translate(-50%, -50%); display: grid; gap: 8px; justify-items: center; text-align: center; padding: 16px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.loading b { font-size: 16px; }
+.loading span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.loading progress { width: 200px; accent-color: var(--accent); }
+.bandbtn:disabled { opacity: .5; cursor: default; }

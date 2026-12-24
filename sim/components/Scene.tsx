@@ -4,7 +4,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Grid, OrbitControls } from "@react-three/drei";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Vector3, type Group, type Object3D } from "three";
 import type { Engine } from "@/lib/engine";
 import { CadAssembly, type PlacementTable } from "./CadAssembly";
@@ -13,7 +13,9 @@ export type View = "pilot" | "chase" | "inspect";
 
 const FOOT = 0.006; // the TPU feet reach 6 mm under the frame's origin
 
-function Drone({ engine, table, explode, view }: { engine: Engine; table: PlacementTable; explode: number; view: View }) {
+function Drone({ engine, table, explode, view, onReady }: { engine: Engine; table: PlacementTable; explode: number; view: View; onReady: () => void }) {
+  // Suspense mounts this only once every part has loaded, and the flight loop below starts with it.
+  useEffect(onReady, [onReady]);
   const body = useRef<Group>(null);
   const props = useRef<{ obj: Object3D; spin: 1 | -1 }[]>([]);
   const { camera } = useThree();
@@ -104,7 +106,7 @@ function Room({ engine }: { engine: Engine }) {
   );
 }
 
-export default function Scene({ engine, table, view, explode }: { engine: Engine; table: PlacementTable | null; view: View; explode: number }) {
+export default function Scene({ engine, table, view, explode, onReady }: { engine: Engine; table: PlacementTable | null; view: View; explode: number; onReady: () => void }) {
   return (
     <Canvas shadows camera={{ fov: 50, near: 0.01, far: 100, position: [0, 1.45, 1.9] }} dpr={[1, 2]}>
       <color attach="background" args={["#11141a"]} />
@@ -113,7 +115,7 @@ export default function Scene({ engine, table, view, explode }: { engine: Engine
       <Grid args={[8, 8]} cellSize={0.25} sectionSize={1} cellColor="#2a3140" sectionColor="#3d4759" fadeDistance={14} infiniteGrid={false} />
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <Room engine={engine} />
-        <Suspense fallback={null}>{table && <Drone engine={engine} table={table} explode={explode} view={view} />}</Suspense>
+        <Suspense fallback={null}>{table && <Drone engine={engine} table={table} explode={explode} view={view} onReady={onReady} />}</Suspense>
       </group>
       <ContactShadows position={[0, 0.001, 0]} opacity={0.5} scale={10} blur={2.5} far={3} />
       {view === "inspect" && <OrbitControls target={[0, 0.5, 0]} makeDefault minDistance={0.15} maxDistance={2} />}
