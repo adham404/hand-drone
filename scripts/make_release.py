@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package a release: everything needed to make, flash and test one drone and one band, in one zip.
 
-    python3 scripts/make_release.py v0.1.0
+    python3 scripts/make_release.py v0.1.1
 
 It rebuilds the firmware in Espressif's container (docker, espressif/idf:v5.4) and expects the CAD and PCB outputs to
 be current (python3 hardware/cad/build.py; scripts/pcb_release.py). Output: release/hand-drone-<version>.zip
@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "v0.1.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "v0.1.1"
 NAME = f"hand-drone-{VERSION}"
 OUT = ROOT / "release" / NAME
 IDF = "espressif/idf:v5.4"

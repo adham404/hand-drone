@@ -27,8 +27,8 @@ The real controller is an IMU band on the back of the hand. The simulator reads 
 - [Build guide](docs/build-guide.md): ordering, printing, assembling the drone and the band
 - [Wiring](docs/wiring.md) and [test plan](docs/test-plan.md): bench bring-up to first flight
 - [BOMs and cost](hardware/bom/README.md): about USD 265 for a drone and a band
-- Release package: `python3 scripts/make_release.py v0.1.0` (Gerbers, BOMs, CPL, prints, drawings, firmware, docs);
-  see [RELEASE_NOTES.md](RELEASE_NOTES.md). v0.1.0 is ready to order and build; it has not been flown yet.
+- Release package: `python3 scripts/make_release.py v0.1.1` (Gerbers, BOMs, CPL, prints, drawings, firmware, docs);
+  see [RELEASE_NOTES.md](RELEASE_NOTES.md). v0.1.1 is ready to order and build; it has not been flown yet.
 
 ## Repository layout
 
