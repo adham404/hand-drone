@@ -99,7 +99,7 @@ export default function SimApp() {
   const [failed, setFailed] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
   const onFail = useCallback(() => { setFailed(true); setReady(false); }, []);
-  const [showHelp, setShowHelp] = useState(true);
+  const [showHelp, setShowHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [, force] = useState(0);
   const cam = useRef<CameraHandle | null>(null);
@@ -121,6 +121,9 @@ export default function SimApp() {
     }, 100);
     return () => clearInterval(id);
   }, [e]);
+
+  // the instructions open by themselves only where they do not cover the simulator (same width as globals.css)
+  useEffect(() => setShowHelp(window.innerWidth > 1000), []);
 
   // keyboard: the virtual hand, and Space as the band's button
   useEffect(() => {

@@ -4,7 +4,7 @@ A drone you fly with one hand. A motion-sensing band on the back of your hand tu
 flight commands for a 3-inch ducted quadcopter. Everything to build it is here under MIT: CAD, PCBs, Gerbers, BOMs,
 firmware specs, and a browser simulator that uses the same models and the same control code.
 
-**▶ Try the simulation:** `https://<your-user>.github.io/<repo>/` (built from `sim/` by `.github/workflows/pages.yml`)
+**▶ Try the simulation:** https://adham404.github.io/hand-drone/ (built from `sim/` by `.github/workflows/pages.yml`)
 
 | You do | The drone does |
 |---|---|
