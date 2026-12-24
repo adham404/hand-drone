@@ -301,7 +301,9 @@ function Settings({ engine, onChange }: { engine: Engine; onChange: () => void }
         </select>
       </label>
       {num("Height gain", p.heightGain, (v) => (p.heightGain = v), 1, 10, 0.5, "×")}
-      {num("Full tilt", p.tiltMaxDeg, (v) => (p.tiltMaxDeg = v), 20, 50, 1, "°")}
+      {engine.source === "camera"
+        ? num("Full tilt", engine.cameraTiltMax, (v) => (engine.cameraTiltMax = v), 20, 60, 1, "°")
+        : num("Full tilt", p.tiltMaxDeg, (v) => (p.tiltMaxDeg = v), 20, 50, 1, "°")}
       {num("Deadzone", p.tiltDeadzoneDeg, (v) => (p.tiltDeadzoneDeg = v), 2, 15, 1, "°")}
       {num("Max speed", f.speed, (v) => (f.speed = v), 0.5, 5, 0.25, " m/s")}
       {num("Wind →", f.wind[0], (v) => (f.wind = [v, f.wind[1]]), -2, 2, 0.25, " m/s")}

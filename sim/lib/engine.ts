@@ -19,6 +19,8 @@ const EVENT_TEXT: Record<MappingEvent, string> = {
 export class Engine {
   source: Source = "keyboard";
   params: Params = { ...DEFAULT_PARAMS };
+  /** full tilt for the camera: a bare hand tilts 35 to 45 degrees without trying, which would always be full speed */
+  cameraTiltMax = 45;
   flight: FlightParams = { ...DEFAULT_FLIGHT, wind: [0, 0] };
   map: MappingState = initialState();
   drone: Drone = newDrone();
@@ -51,6 +53,11 @@ export class Engine {
     return { q: keyboardQuat(k.pitch, k.roll, k.yaw, k.palmUp), h: k.h, button: this.button, present: true };
   }
 
+  /** The mapping's settings for the selected source. */
+  activeParams(): Params {
+    return this.source === "camera" ? { ...this.params, tiltMaxDeg: this.cameraTiltMax } : this.params;
+  }
+
   bandSample(s: RawSample): void {
     this.band = { sample: s, at: this.t };
   }
@@ -75,8 +82,13 @@ export class Engine {
       this.acc -= DT;
       this.keyboardHand(DT);
       const inp = this.input();
-      const r = step(this.map, { t: this.t, q: inp.q, h: inp.h, button: inp.button, droneAlt: this.drone.pos[2] }, this.params);
+      const r = step(this.map, { t: this.t, q: inp.q, h: inp.h, button: inp.button, droneAlt: this.drone.pos[2] }, this.activeParams());
       this.map = r.state;
+      if (this.source !== "camera" || this.map.mode !== "ENGAGED") this.imu.neutral = null;
+      else if (r.output.events.includes("engage")) {
+        this.imu.neutral = this.map.q0;
+        this.map = { ...this.map, q0: [1, 0, 0, 0] };
+      }
       this.out = r.output;
       applyEvents(this.drone, r.output.events);
       for (const e of r.output.events) {
@@ -96,6 +108,7 @@ export class Engine {
   reset(): void {
     this.map = initialState();
     this.drone = newDrone();
+    this.imu.neutral = null;
     this.log = [{ t: this.t, text: "Reset", kind: "info" }];
     this.kb.h = 0;
   }

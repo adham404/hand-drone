@@ -19,13 +19,13 @@ export class HandRecorder {
     this.frames.push({
       t: r(time - this.start),
       hand: f && { label: f.label, score: r(f.score ?? 0), aspect: r(f.aspect), image: points(f.image) },
-      used: { hand: e.imu.hand, q: e.imu.q.map(r), h: r(e.imu.h) },
+      used: { hand: e.imu.hand, q: e.imu.q.map(r), h: r(e.imu.h), neutral: e.imu.neutral?.map(r) ?? null },
       command: { mode: o.mode, pitch: r(o.pitch), roll: r(o.roll), yaw: r(o.yaw), climb: r(o.climb), targetAlt: r(o.targetAlt) },
     });
     return time - this.start >= RECORD_SECONDS;
   }
 
   json(e: Engine): string {
-    return JSON.stringify({ format: "hand-drone-recording", version: 2, options: e.imu.opts, params: e.params, frames: this.frames });
+    return JSON.stringify({ format: "hand-drone-recording", version: 3, options: e.imu.opts, params: e.activeParams(), frames: this.frames });
   }
 }

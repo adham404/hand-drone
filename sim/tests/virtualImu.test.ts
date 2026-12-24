@@ -6,21 +6,22 @@ import { readFileSync } from "node:fs";
 import { DEFAULT_IMU_OPTIONS, VirtualImu, type HandFrame, type Handedness, type Landmark } from "../lib/input/virtualImu.ts";
 import { FOCAL, palmPose } from "../lib/input/palmPose.ts";
 import { handUpDot, initialState, qConj, qFromEuler, qMul, qToEuler, step, type Quat } from "../lib/control/mapping.ts";
+import { Engine } from "../lib/engine.ts";
 
 const D = 180 / Math.PI, ASPECT = 4 / 3;
 
-interface Pose { pitch?: number; roll?: number; yaw?: number; lift?: number; dist?: number; low?: number; size?: number }
+interface Pose { pitch?: number; roll?: number; yaw?: number; lift?: number; dist?: number; pivot?: number; low?: number; size?: number }
 
 /** What a 45-degree webcam sees of a hand pointing at it, palm down, then turned (degrees). Its proportions differ a
  * little from the solver's own palm, as a real hand's do. */
-function picture(side: Handedness, { pitch = 0, roll = 0, yaw = 0, lift = 0, dist = 0.55, low = 0.08, size = 1 }: Pose = {}): Landmark[] {
+function picture(side: Handedness, { pitch = 0, roll = 0, yaw = 0, lift = 0, dist = 0.55, low = 0.08, size = 1, pivot = 0 }: Pose = {}): Landmark[] {
   const palm: Record<number, [number, number, number]> = {
     0: [0, 0, 0], 1: [0.028, 0.024, -0.01], 5: [0.092, 0.025, -0.002], 9: [0.092, 0.002, 0], 13: [0.086, -0.018, -0.002], 17: [0.074, -0.036, -0.008],
   };
   const q = qFromEuler(yaw / D, pitch / D, roll / D), thumb = side === "Right" ? 1 : -1;
   return Array.from({ length: 21 }, (_, i) => {
     const [x, y, z] = (palm[i] ?? palm[9]).map((v) => v * size);
-    const [, wx, wy, wz] = qMul(qMul(q, [0, x, y * thumb, z]), qConj(q));
+    const [, rx, wy, wz] = qMul(qMul(q, [0, x - pivot, y * thumb, z]), qConj(q)), wx = rx + pivot;
     const depth = dist - wx;
     return { x: 0.5 + (FOCAL * wy) / depth / ASPECT, y: 0.5 - (FOCAL * (wz - low + lift)) / depth, z: 0 };
   });
@@ -102,12 +103,12 @@ const feed = (imu: VirtualImu, from: number, secs: number, o: (t: number) => Par
 const pitchOf = (q: Quat) => qToEuler(q).pitch * D;
 const newImu = () => new VirtualImu({ ...DEFAULT_IMU_OPTIONS });
 
-test("tilting the hand does not change its height", () => {
+test("tilting the hand about its knuckles does not change its height", () => {
   const imu = newImu();
-  feed(imu, 0, 1, () => ({}));
+  feed(imu, 0, 1, () => ({ pivot: 0.086 }));
   const h = imu.h;
-  feed(imu, 1, 1, () => ({ pitch: 25 }));
-  assert.ok(Math.abs(imu.h - h) < 0.002, `moved ${imu.h - h} m`);
+  feed(imu, 1, 1, () => ({ pitch: 25, pivot: 0.086 }));
+  assert.ok(Math.abs(imu.h - h) < 0.005, `moved ${imu.h - h} m`);
 });
 
 test("a 10 cm lift reads 10 cm near and far from the camera", () => {
@@ -204,4 +205,48 @@ test("a frame misread as palm up neither pauses the drone nor sticks", () => {
   // a real turn to palm up still gets through quickly
   feed(imu, 1.03, 0.4, (t) => ({ roll: Math.min(180, 900 * t) }));
   assert.ok(handUpDot(imu.q) < -0.8, `up ${handUpDot(imu.q)}`);
+});
+
+// How a real hand rests in front of a laptop: fingers pointing 25 degrees inwards and 40 up, leaning a little.
+const REST: Quat = qFromEuler(25 / D, -40 / D, -10 / D);
+
+/** Flies a hand that takes control in the REST pose, then turns by `turn` (degrees) about the screen's axes. */
+function flyFromRest(turn: { pitch?: number; roll?: number; yaw?: number }, drop = 0) {
+  const e = new Engine();
+  e.source = "camera";
+  let t = 0;
+  const go = (secs: number, k: (s: number) => number) => {
+    for (let i = 1; i <= secs * 30; i++) {
+      t += 1 / 30;
+      const a = k(i / 30), at = qFromEuler(((turn.yaw ?? 0) * a) / D, ((turn.pitch ?? 0) * a) / D, ((turn.roll ?? 0) * a) / D);
+      const p = qToEuler(qMul(at, REST));
+      e.imu.update(e.t, frame(t, { pitch: p.pitch * D, roll: p.roll * D, yaw: p.yaw * D, lift: -drop * a }), e.out.mode === "ENGAGED");
+      e.advance(1 / 30);
+    }
+    return { ...e.out };
+  };
+  e.button = true;
+  go(1.2, () => 0);
+  e.button = false;
+  const level = go(1.5, () => 0), tilted = go(1.2, (s) => Math.min(1, s / 0.3)), back = go(1.5, (s) => Math.max(0, 1 - s / 0.3));
+  return { level, tilted, back };
+}
+
+test("a hand resting inwards and upwards still flies straight: each tilt moves the drone on its own axis only", () => {
+  for (const [turn, axis, sign] of [[{ pitch: 35 }, "pitch", 1], [{ pitch: -30 }, "pitch", -1], [{ roll: 35 }, "roll", 1], [{ roll: -35 }, "roll", -1], [{ yaw: 35 }, "yaw", -1]] as const) {
+    const { level, tilted, back } = flyFromRest(turn);
+    assert.equal(level.mode, "ENGAGED");
+    for (const a of ["pitch", "roll", "yaw"] as const) {
+      assert.equal(level[a], 0, `level ${a}`);
+      if (a === axis) assert.ok(sign * tilted[a] > 0.35, `${JSON.stringify(turn)} ${a} ${tilted[a]}`);
+      else near(tilted[a], 0, 0.08, `${JSON.stringify(turn)} ${a}`);
+      near(back[a], 0, 0.01, `levelled ${a}`);
+    }
+  }
+});
+
+test("a tilt that drops the arm 5 cm barely moves the drone, and levelling restores the height", () => {
+  const { level, tilted, back } = flyFromRest({ pitch: -35 }, 0.05);
+  near(tilted.targetAlt, level.targetAlt, 0.15, "height while tilted");
+  near(back.targetAlt, level.targetAlt, 0.05, "height after");
 });
