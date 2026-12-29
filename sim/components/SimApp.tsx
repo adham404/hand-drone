@@ -42,7 +42,7 @@ function cue(ctx: AudioContext | null, e: MappingEvent) {
 }
 
 interface Snap {
-  mode: string; alt: number; target: number; speed: number; volts: number; armed: boolean;
+  mode: string; alt: number; target: number; speed: number; volts: number; armed: boolean; crashed: boolean; amps: number; lean: number; air: number;
   roll: number; pitch: number; yaw: number; climb: number; present: boolean; leaving: string | null; setup: "rest" | "tilt" | null; log: { t: number; text: string }[];
 }
 
@@ -108,10 +108,12 @@ export default function SimApp() {
   const [view, setView] = useState<View>("pilot");
   const [explode, setExplode] = useState(0);
   const [status, setStatus] = useState("");
-  const [ready, setReady] = useState(false);
+  const [modelsIn, setModelsIn] = useState(false);
+  const [physicsIn, setPhysicsIn] = useState(false);
+  const ready = modelsIn && physicsIn;
   const [failed, setFailed] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
-  const onFail = useCallback(() => { setFailed(true); setReady(false); }, []);
+  const onReady = useCallback(() => setModelsIn(true), []);
+  const onFail = useCallback(() => { setFailed(true); setModelsIn(false); }, []);
   const [showHelp, setShowHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [, force] = useState(0);
@@ -123,6 +125,7 @@ export default function SimApp() {
   const audio = useRef<AudioContext | null>(null);
 
   useEffect(() => {
+    e.load().then(() => setPhysicsIn(true)).catch(() => setFailed(true));
     loadTable("drone-assembly").then(setDrone).catch(() => setFailed(true));
     loadTable("band-assembly").then(setBand).catch(() => {});
     try { e.bandForward = Number(localStorage.getItem(FORWARD_KEY)) || 0; } catch { /* storage blocked: set up again */ }
@@ -133,8 +136,8 @@ export default function SimApp() {
     const id = setInterval(() => {
       const d = e.drone, o = e.out;
       setSnap({
-        mode: o.mode, alt: d.pos[2], target: o.targetAlt, speed: Math.hypot(d.vel[0], d.vel[1]), volts: d.volts,
-        armed: d.armed, roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present, leaving: e.imu.leaving, setup: e.map.setup,
+        mode: o.mode, alt: Math.max(0, d.pos[2]), target: o.targetAlt, speed: Math.hypot(d.vel[0], d.vel[1]), volts: d.volts,
+        armed: d.armed, crashed: d.crashed, amps: d.amps, lean: (Math.acos(Math.min(1, Math.max(-1, 1 - 2 * (d.q[1] ** 2 + d.q[2] ** 2)))) * 180) / Math.PI, air: Math.hypot(d.air[0], d.air[1]), roll: o.roll, pitch: o.pitch, yaw: o.yaw, climb: o.climb, present: e.input().present, leaving: e.imu.leaving, setup: e.map.setup,
         log: e.log.map((l) => ({ t: l.t, text: l.text })),
       });
     }, 100);
@@ -225,11 +228,14 @@ export default function SimApp() {
         </div>
         {status && <p className="status">{status}</p>}
         <div className={`mode m-${mode}`}>{mode}</div>
-        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : source === "camera" && snap?.present && snap.leaving ? LEAVING[snap.leaving] : snap?.setup ? SETUP[snap.setup] : HINT[mode][source]}</p>
+        <p className="hint">{failed ? "The drone did not load, so it cannot fly" : !ready ? "Take-off unlocks when the drone has loaded" : snap?.crashed ? "The drone has tipped over. Press Reset to put it back on its pad" : source === "camera" && mode !== "LANDED" && !snap?.present ? "No hand in view: hovering" : source === "camera" && snap?.present && snap.leaving ? LEAVING[snap.leaving] : snap?.setup ? SETUP[snap.setup] : HINT[mode][source]}</p>
         <dl>
           <dt>Altitude</dt><dd>{snap ? `${snap.alt.toFixed(2)} m` : "–"}<small> → {snap?.target.toFixed(2) ?? "–"}</small></dd>
           <dt>Speed</dt><dd>{snap ? `${snap.speed.toFixed(2)} m/s` : "–"}</dd>
           <dt>Battery</dt><dd>{snap ? `${snap.volts.toFixed(2)} V` : "–"}</dd>
+          <dt className="wide">Current</dt><dd className="wide">{snap ? `${snap.amps.toFixed(1)} A` : "–"}</dd>
+          <dt className="wide">Lean</dt><dd className="wide">{snap ? `${snap.lean.toFixed(0)}°` : "–"}</dd>
+          <dt className="wide">Wind at the drone</dt><dd className="wide">{snap ? `${snap.air.toFixed(1)} m/s` : "–"}</dd>
         </dl>
         {(["pitch", "roll", "yaw", "climb"] as const).map((k) => (
           <div key={k} className="axis">
@@ -257,6 +263,7 @@ export default function SimApp() {
           <button onClick={() => setShowSettings((x) => !x)}>Settings</button>
           <button onClick={() => setShowHelp((x) => !x)}>How to fly</button>
         </div>
+        <WindControls engine={e} onChange={() => force((x) => x + 1)} />
         {showSettings && <Settings engine={e} onChange={() => force((x) => x + 1)} />}
       </nav>
 
@@ -289,10 +296,37 @@ export default function SimApp() {
             <li><b>Stop:</b> turn your palm up. The drone hovers where it is; turn your palm down again to carry on from wherever your arm is.</li>
             <li><b>Land:</b> hold the button for 1 second. <b>Emergency stop:</b> press it twice quickly.</li>
           </ol>
-          <p>For the camera, hold your hand in the lower middle of the picture, fingers toward the screen. Camera mode reads your hand the way the band&apos;s motion sensor will. Keyboard mode moves a virtual hand. The drone and band are drawn from the same SolidCraft and KiCad files the hardware is made from; <b>Inspect CAD</b> takes it apart.</p>
+          <p>For the camera, hold your hand in the lower middle of the picture, fingers toward the screen. The drone is drawn from the files the hardware is made from; <b>Inspect CAD</b> takes it apart.</p>
+          <p>It flies by simulated physics, with the real design&apos;s size and weight. In <b>Wind</b> it leans to hold its place; too much blows it away. If it tips over, press <b>Reset</b>.</p>
         </section>
       )}
     </main>
+  );
+}
+
+const TOWARD = ["away ↑", "away right ↗", "right →", "nearer right ↘", "nearer ↓", "nearer left ↙", "left ←", "away left ↖"];
+
+function WindControls({ engine, onChange }: { engine: Engine; onChange: () => void }) {
+  const w = engine.flight.wind;
+  const set = (change: Partial<typeof w>) => { Object.assign(w, change); onChange(); };
+  return (
+    <div className="wind">
+      <label className="row">Wind
+        <input type="range" min={0} max={12} step={0.5} value={w.speed} onChange={(ev) => set({ speed: +ev.target.value })} />
+        <code>{w.speed} m/s</code>
+      </label>
+      {w.speed > 0 && <>
+        <label className="row">Blows
+          <select value={w.toward} onChange={(ev) => set({ toward: +ev.target.value })}>
+            {TOWARD.map((t, i) => <option key={t} value={i * 45}>{t}</option>)}
+          </select>
+        </label>
+        <label className="row">Gusts
+          <input type="range" min={0} max={0.6} step={0.05} value={w.gust} onChange={(ev) => set({ gust: +ev.target.value })} />
+          <code>{Math.round(w.gust * 100)} %</code>
+        </label>
+      </>}
+    </div>
   );
 }
 
@@ -318,7 +352,7 @@ function Settings({ engine, onChange }: { engine: Engine; onChange: () => void }
         : num("Full tilt", p.tiltMaxDeg, (v) => (p.tiltMaxDeg = v), 20, 50, 1, "°")}
       {num("Deadzone", p.tiltDeadzoneDeg, (v) => (p.tiltDeadzoneDeg = v), 2, 15, 1, "°")}
       {num("Max speed", f.speed, (v) => (f.speed = v), 0.5, 5, 0.25, " m/s")}
-      {num("Wind →", f.wind[0], (v) => (f.wind = [v, f.wind[1]]), -2, 2, 0.25, " m/s")}
+      {num("Carried load", Math.round(f.payload * 1000), (v) => (f.payload = v / 1000), 0, 300, 10, " g")}
       {num("Steadiness", o.steadiness, (v) => (o.steadiness = v), 0.5, 3, 0.25, "×")}
     </div>
   );

@@ -7,6 +7,9 @@ import { DEFAULT_IMU_OPTIONS, VirtualImu, type HandFrame, type Handedness, type 
 import { FOCAL, palmPose } from "../lib/input/palmPose.ts";
 import { handUpDot, initialState, qConj, qFromEuler, qMul, qToEuler, step, type Quat } from "../lib/control/mapping.ts";
 import { Engine } from "../lib/engine.ts";
+import { initPhysics } from "../lib/sim/flight.ts";
+
+await initPhysics();
 
 const D = 180 / Math.PI, ASPECT = 4 / 3;
 

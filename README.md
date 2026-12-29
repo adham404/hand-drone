@@ -34,7 +34,7 @@ The real controller is an IMU band on the back of the hand. The simulator reads 
 
 ```
 spec/            control mapping (reference code + test vectors), radio protocol, budgets
-sim/             browser simulator: Next.js + React Three Fiber + MediaPipe (simulation only)
+sim/             browser simulator: Next.js + React Three Fiber + MediaPipe + Rapier physics (simulation only)
 hardware/cad/    SolidCraft CAD, scripted: frame, ducts, canopy, band enclosure, assemblies (STEP/GLB/3MF)
 hardware/pcb/    Via (KiCad 10) boards: band and link, Gerbers, JLC BOM/CPL, STEP/GLB
 hardware/bom/    system BOMs for the drone and the band
@@ -51,7 +51,7 @@ python3 hardware/cad/build.py                            # CAD parts, board expo
 (cd sim && npm install && npm test && npm run dev)       # simulator at http://localhost:3000
 ```
 
-Toolchain: SolidCraft (CAD), Via + KiCad 10 (PCBs), Next.js 16 + three.js + MediaPipe (simulator), ArduPilot
+Toolchain: SolidCraft (CAD), Via + KiCad 10 (PCBs), Next.js 16 + three.js + MediaPipe + Rapier (simulator), ArduPilot
 (flight controller), ESP-IDF (firmware, phase 6).
 
 ## License

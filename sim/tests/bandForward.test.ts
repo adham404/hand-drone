@@ -3,6 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Engine, type Source } from "../lib/engine.ts";
 import { qConj, qFromEuler, qMul, type Quat } from "../lib/control/mapping.ts";
+import { initPhysics } from "../lib/sim/flight.ts";
+
+await initPhysics();
 
 const D = Math.PI / 180;
 const REST = qFromEuler(25 * D, -30 * D, -10 * D); // a right hand at rest: inwards, fingers raised

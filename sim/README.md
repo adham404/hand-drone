@@ -9,8 +9,17 @@ The browser simulation of the Hand-Drone. Next.js is used for the simulator only
   `spec/reference/control_mapping.mjs` and must reproduce `spec/fixtures/control-mapping.json` (`npm test`).
 - **Inputs:** camera (MediaPipe hand landmarks → a *virtual IMU*, `lib/input/virtualImu.ts`), keyboard (a virtual
   hand), or the real band over USB (Web Serial, RAW packets of `spec/protocol.md`, `lib/input/serialBand.ts`).
-- **Flight model:** ArduPilot LOITER behaviour with optical flow (`lib/sim/flight.ts`): sticks are velocity,
-  throttle is climb rate, centred sticks hold position.
+- **Physics:** [Rapier](https://rapier.rs) (open source, Apache-2.0) does gravity, rigid-body motion, collisions and
+  friction, at 400 steps a second. `lib/sim/flight.ts` adds what is this drone's own:
+  - its mass (197 g), centre of mass and inertia, worked out from the CAD parts and `spec/budgets.md` by
+    `scripts/mass-properties.mjs` into `lib/sim/drone-body.json` (run it again after changing either);
+  - four motors with spin-up lag, thrust and reaction torque, up to 300 g each, limited by the sagging battery;
+  - air drag on the body and through the ducts, ground effect, and wind with gusts (weaker near the floor);
+  - a flight controller like ArduPilot's LOITER, with the limits in `firmware/ardupilot/params.parm`: sticks are
+    velocity, throttle is climb rate, centred sticks hold position. It can only set the four motor speeds.
+
+  Drag, motor lag and propeller torque are estimates until measured on a thrust stand and in flight. Sensor noise is
+  not modelled: the simulated drone always knows where it is, so a real one will hold its place less well.
 
 ```bash
 npm install
